@@ -301,7 +301,57 @@ canvas {
   font-synthesis: none;
 }
 
+.minimal-portfolio { scroll-behavior: smooth; }
+.section-row { scroll-margin-top: 14vh; }
 .minimal-portfolio::-webkit-scrollbar { display: none; }
+
+/* Section index: one Life cell per section, lit for the one on screen. */
+.section-nav {
+  position: fixed;
+  top: 50%;
+  left: 36px;
+  z-index: 4;
+  display: grid;
+  gap: 16px;
+  translate: 0 -50%;
+}
+
+.section-nav a {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  color: #5d6964;
+  font: 13px/1 var(--font-pixel);
+  letter-spacing: 0.18em;
+  text-decoration: none;
+  transition: color 240ms ease;
+}
+
+.section-nav-cell {
+  width: 11px;
+  height: 11px;
+  border: 1px solid currentColor;
+  transition: background 300ms ease, border-color 300ms ease, box-shadow 300ms ease, scale 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.section-nav-label {
+  opacity: 0;
+  translate: -8px 0;
+  transition: opacity 300ms ease, translate 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.section-nav:hover .section-nav-label,
+.section-nav a:focus-visible .section-nav-label,
+.section-nav a[aria-current] .section-nav-label { opacity: 1; translate: 0; }
+.section-nav a:hover,
+.section-nav a:focus-visible { color: #e8fff6; outline: none; }
+.section-nav a[aria-current] { color: #b8f1dc; }
+.section-nav a[aria-current] .section-nav-cell { border-color: #53d66f; background: #53d66f; box-shadow: 0 0 14px #53d66f99; scale: 1.2; }
+.section-nav a:hover .section-nav-cell { scale: 1.2; }
+
+@media (max-width: 1279px) {
+  .section-nav { display: none; }
+}
 .minimal-portfolio:has(.project-dialog[open]) { overflow-y: hidden; }
 
 /* Keep the background in the scroll container so wheel input stays native. */
@@ -1178,6 +1228,8 @@ canvas {
 .life-shade { transition: opacity 1400ms ease; }
 .portfolio-card,
 .life-controls { transition: opacity 900ms ease 250ms, translate 1200ms cubic-bezier(0.16, 1, 0.3, 1) 250ms; }
+.section-nav { transition: opacity 900ms ease 600ms; }
+.is-intro .section-nav { opacity: 0; pointer-events: none; }
 .minimal-portfolio.is-intro { overflow-y: hidden; }
 .is-intro .life-canvas { filter: brightness(2.8) saturate(1.3) drop-shadow(0 0 10px rgba(83, 214, 111, 0.55)); }
 .is-intro .life-shade { opacity: 0; }
@@ -1185,6 +1237,7 @@ canvas {
 .is-intro .life-controls { opacity: 0; translate: 0 36px; pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
+  .minimal-portfolio { scroll-behavior: auto; }
   .project-dialog,
   .project-dialog::backdrop { transition: none; }
   .project-dialog-header > div,

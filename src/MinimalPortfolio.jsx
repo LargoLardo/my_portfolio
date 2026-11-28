@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { damp, nextGeneration } from './life.js'
 import ExperienceList from './ExperienceEntry.jsx'
 
+const sections = ['about', 'experience', 'projects', 'education']
+
 const projects = [
   {
     title: 'Reminiscence',
@@ -237,6 +239,7 @@ export default function MinimalPortfolio() {
   const [opening, setOpening] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'done' : 'name')
   const intro = opening === 'name'
   const [projectIndex, setProjectIndex] = useState(null)
+  const [activeSection, setActiveSection] = useState(sections[0])
   const activeProject = projects[projectIndex]
   const boardRef = useRef(null)
   const pageRef = useRef(null)
@@ -348,6 +351,20 @@ export default function MinimalPortfolio() {
     }
   }, [intro])
 
+  // The current section is the last one whose top has passed 20% of the viewport.
+  useEffect(() => {
+    const page = pageRef.current
+    const rows = sections.map(id => document.getElementById(id))
+    const update = () => {
+      const atBottom = page.scrollTop + page.clientHeight >= page.scrollHeight - 4
+      const current = atBottom ? rows.at(-1) : rows.findLast(row => row.getBoundingClientRect().top < innerHeight * 0.2)
+      setActiveSection((current ?? rows[0]).id)
+    }
+    update()
+    page.addEventListener('scroll', update, { passive: true })
+    return () => page.removeEventListener('scroll', update)
+  }, [])
+
   useEffect(() => {
     const page = pageRef.current
     const card = cardRef.current
@@ -449,7 +466,7 @@ export default function MinimalPortfolio() {
           </nav>
         </header>
 
-        <div className="section-row" data-scroll-layer>
+        <div className="section-row" id="about" data-scroll-layer>
           <h2>ABOUT</h2>
           <p className="about-copy">
             Systems Design Engineering student <a className="waterloo-inline" href="https://uwaterloo.ca/future-students/programs/systems-design-engineering">@
@@ -459,12 +476,12 @@ export default function MinimalPortfolio() {
           </p>
         </div>
 
-        <div className="section-row" data-scroll-layer>
+        <div className="section-row" id="experience" data-scroll-layer>
           <h2>EXPERIENCE</h2>
           <ExperienceList items={experience} />
         </div>
 
-        <div className="section-row" data-scroll-layer>
+        <div className="section-row" id="projects" data-scroll-layer>
           <h2>PROJECTS</h2>
           <div className="entries project-grid">
             {projects.map((project, index) => (
@@ -495,7 +512,7 @@ export default function MinimalPortfolio() {
           </div>
         </div>
 
-        <div className="section-row" data-scroll-layer>
+        <div className="section-row" id="education" data-scroll-layer>
           <h2>EDUCATION</h2>
           <div className="entries">
             <article className="entry education-entry">
@@ -510,7 +527,7 @@ export default function MinimalPortfolio() {
 
         <footer className="site-footer" data-scroll-layer>
           <a href="mailto:logan.zhao@uwaterloo.ca">logan.zhao@uwaterloo.ca</a>
-          <button type="button" onClick={() => pageRef.current.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>BACK TO TOP ↑</button>
+          <button type="button" onClick={() => pageRef.current.scrollTo({ top: 0 })}>BACK TO TOP ↑</button>
         </footer>
       </section>
 
@@ -553,6 +570,15 @@ export default function MinimalPortfolio() {
           </nav>
         </>)}
       </dialog>
+
+      <nav className="section-nav" aria-label="Sections">
+        {sections.map((id, index) => (
+          <a key={id} href={`#${id}`} aria-current={activeSection === id ? 'location' : undefined}>
+            <span className="section-nav-cell" aria-hidden="true" />
+            <span className="section-nav-label">{String(index + 1).padStart(2, '0')} {id.toUpperCase()}</span>
+          </a>
+        ))}
+      </nav>
 
       <div className="life-controls" aria-label="Game of Life controls">
         <button
