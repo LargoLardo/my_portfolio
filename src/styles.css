@@ -603,40 +603,87 @@ canvas {
 }
 
 .project {
-  display: block;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   padding: 0;
   border: 1px solid #303b35;
   background: #0d100f;
   text-align: left;
   cursor: pointer;
-  transition: border-color 180ms ease, background 180ms ease;
+  transition: translate 420ms var(--ease-out), border-color 240ms ease, background 240ms ease, box-shadow 420ms var(--ease-out), opacity 300ms ease;
+}
+
+/* Cursor-following glow in the board's green. */
+.project::after {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(420px circle at var(--x, 50%) var(--y, 30%), rgba(83, 214, 111, 0.16), transparent 65%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+  content: "";
+}
+
+.project-media {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-bottom: 1px solid #303b35;
 }
 
 .project-image {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
-  border-bottom: 1px solid #303b35;
   background: #0d100f;
   object-fit: cover;
+  filter: grayscale(0.6) brightness(0.85);
+  transition: filter 500ms ease, scale 700ms var(--ease-out);
+}
+
+/* At rest each preview sits behind the Life grid in green; hover brings it to life. */
+.project-media::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgba(8, 9, 9, 0.5) 2px, transparent 2px) 0 0 / 22px 22px,
+    linear-gradient(90deg, rgba(8, 9, 9, 0.5) 2px, transparent 2px) 0 0 / 22px 22px,
+    rgba(49, 95, 61, 0.28);
+  mix-blend-mode: multiply;
+  transition: opacity 500ms ease;
+  content: "";
 }
 
 .project-caption {
-  display: block;
-  padding: 22px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 22px 24px 26px;
+}
+
+.project-index {
+  color: #53d66f;
+  font-size: 17px;
+  letter-spacing: 0.2em;
+  opacity: 0.75;
 }
 
 .project-title {
   display: flex;
   justify-content: space-between;
   gap: 12px;
+  margin-top: 6px;
   color: #f0f1ef;
   font-size: 27px;
   line-height: 1.4;
+  transition: color 240ms ease;
 }
 
-.project-title > span { color: #83ad95; }
+.project-title > span { color: #83ad95; transition: rotate 420ms var(--ease-out), color 240ms ease; }
 
 .project-detail {
   display: block;
@@ -646,16 +693,45 @@ canvas {
   line-height: 1.5;
 }
 
+.project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.project-tags > span {
+  padding: 3px 10px;
+  border: 1px solid #26302b;
+  color: #75857e;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  transition: border-color 240ms ease, color 240ms ease;
+}
+
 .project:hover,
 .project:focus-visible {
   padding: 0;
-  border-color: #83ad95;
-  background: #131c17;
+  border-color: #53d66f88;
+  background: #111a15;
+  box-shadow: 0 26px 60px -28px rgba(83, 214, 111, 0.45);
+  translate: 0 -6px;
 }
 
-.project:focus-visible { outline: 2px solid #b8f1dc; outline-offset: 4px; }
+.project:hover::after,
+.project:focus-visible::after { opacity: 1; }
+.project:hover .project-media::after,
+.project:focus-visible .project-media::after { opacity: 0; }
+.project:hover .project-image,
+.project:focus-visible .project-image { filter: none; scale: 1.04; }
 .project:hover .project-title,
 .project:focus-visible .project-title { color: #b8f1dc; }
+.project:hover .project-title > span,
+.project:focus-visible .project-title > span { color: #53d66f; rotate: 90deg; }
+.project:hover .project-tags > span { border-color: #315f3d; color: #9fd8b0; }
+.project-grid:has(.project:hover) .project:not(:hover) { opacity: 0.55; }
+.project:focus-visible { outline: 2px solid #b8f1dc; outline-offset: 4px; }
 
 .project-dialog {
   width: min(800px, calc(100% - 32px));

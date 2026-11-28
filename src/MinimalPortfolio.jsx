@@ -465,7 +465,7 @@ export default function MinimalPortfolio() {
         <div className="section-row" data-scroll-layer>
           <h2>PROJECTS</h2>
           <div className="entries project-grid">
-            {projects.map((project) => (
+            {projects.map((project, index) => (
               <button
                 key={project.title}
                 type="button"
@@ -473,11 +473,20 @@ export default function MinimalPortfolio() {
                 aria-haspopup="dialog"
                 aria-controls="project-dialog"
                 onClick={() => setActiveProject(project)}
+                onPointerMove={(event) => {
+                  const rect = event.currentTarget.getBoundingClientRect()
+                  event.currentTarget.style.setProperty('--x', `${(event.clientX - rect.left) / rect.width * 100}%`)
+                  event.currentTarget.style.setProperty('--y', `${(event.clientY - rect.top) / rect.height * 100}%`)
+                }}
               >
-                <img className="project-image" src={project.image} alt="" loading="lazy" decoding="async" />
+                <span className="project-media">
+                  <img className="project-image" src={project.image} alt="" loading="lazy" decoding="async" />
+                </span>
                 <span className="project-caption">
+                  <span className="project-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                   <span className="project-title">{project.title}<span aria-hidden="true">+</span></span>
                   <span className="project-detail">{project.detail}</span>
+                  <span className="project-tags">{project.stack.split(' / ').map(tag => <span key={tag}>{tag}</span>)}</span>
                 </span>
               </button>
             ))}
