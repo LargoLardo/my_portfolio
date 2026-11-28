@@ -500,10 +500,23 @@ canvas {
   z-index: -1;
 }
 
+/* Dotted pixel rail joining each role's logo to the next. */
+.job-entry { position: relative; }
+.job-entry:not(:last-child)::after {
+  position: absolute;
+  top: 94px;
+  bottom: -66px;
+  left: 28px;
+  width: 2px;
+  background: repeating-linear-gradient(#3a4740 0 6px, transparent 6px 12px);
+  pointer-events: none;
+  content: "";
+}
+
 .experience-toggle {
   position: relative;
   display: grid;
-  grid-template-columns: 58px minmax(0, 1fr);
+  grid-template-columns: 58px minmax(0, 1fr) auto;
   gap: 20px;
   align-items: start;
   width: calc(100% + 32px);
@@ -520,12 +533,50 @@ canvas {
 .experience-toggle:focus-visible { outline: 2px solid var(--experience-color); outline-offset: 8px; }
 .experience-toggle:hover .job-role { color: var(--experience-color); }
 
+.experience-toggle::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--experience-color) 14%, transparent), transparent 75%);
+  opacity: 0;
+  transition: opacity 300ms ease;
+  content: "";
+}
+
+.experience-toggle:hover::before,
+.experience-toggle[aria-expanded="true"]::before { opacity: 1; }
+
+/* Pixel plus that folds into a minus when the role is open. */
+.experience-toggle-icon {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  margin-top: 12px;
+  color: #75857e;
+  transition: color 240ms ease, rotate 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.experience-toggle-icon::before,
+.experience-toggle-icon::after {
+  position: absolute;
+  inset: 7px 0;
+  background: currentColor;
+  transition: scale 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  content: "";
+}
+
+.experience-toggle-icon::after { inset: 0 7px; }
+.experience-toggle:hover .experience-toggle-icon,
+.experience-toggle[aria-expanded="true"] .experience-toggle-icon { color: var(--experience-color); }
+.experience-toggle[aria-expanded="true"] .experience-toggle-icon { rotate: 180deg; }
+.experience-toggle[aria-expanded="true"] .experience-toggle-icon::after { scale: 1 0; }
+
 .experience-reveal {
   display: grid;
   grid-template-rows: 0fr;
   padding-left: 78px;
   opacity: 0;
-  transition: grid-template-rows 180ms ease, opacity 180ms ease;
+  transition: grid-template-rows 360ms cubic-bezier(0.16, 1, 0.3, 1), opacity 300ms ease;
 }
 
 .experience-reveal.is-expanded { grid-template-rows: 1fr; opacity: 1; }
@@ -544,11 +595,11 @@ canvas {
   width: 58px;
   height: 58px;
   object-fit: contain;
-  transition: transform 160ms ease-out;
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), filter 300ms ease;
 }
 
 .job-entry:hover .company-logo,
-.experience-toggle:focus-visible .company-logo { transform: scale(1.12); }
+.experience-toggle:focus-visible .company-logo { transform: scale(1.12); filter: drop-shadow(0 0 14px color-mix(in srgb, var(--experience-color) 60%, transparent)); }
 
 .job-title > span:not(.job-role) {
   display: block;
@@ -974,7 +1025,8 @@ canvas {
   .section-row { grid-template-columns: 1fr; gap: 24px; margin-top: 58px; }
   .section-row h2 { padding-bottom: 0; border-bottom: 0; }
   .entry-heading { align-items: flex-start; flex-wrap: wrap; gap: 8px; }
-  .experience-toggle { grid-template-columns: 48px minmax(0, 1fr); gap: 14px; }
+  .experience-toggle { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 14px; }
+  .job-entry:not(:last-child)::after { top: 84px; left: 23px; }
   .experience-reveal { padding-left: 62px; }
   .company-logo { width: 48px; height: 48px; }
   .title-row { align-items: flex-start; }

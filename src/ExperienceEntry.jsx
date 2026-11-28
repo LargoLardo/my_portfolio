@@ -85,6 +85,7 @@ function ExperienceEntry({ item, onBurst }) {
           <span className="job-title"><span className="job-role">{item.title}</span><span>{item.company}</span></span>
           <time>{item.date}</time>
         </span>
+        <span className="experience-toggle-icon" aria-hidden="true" />
       </button>
       <div
         className={`experience-reveal${expanded ? ' is-expanded' : ''}`}
