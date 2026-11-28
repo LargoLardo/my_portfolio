@@ -236,13 +236,22 @@ export default function MinimalPortfolio() {
   // The name assembles alone on the board, then life spreads out from it.
   const [opening, setOpening] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'done' : 'name')
   const intro = opening === 'name'
-  const [activeProject, setActiveProject] = useState(null)
+  const [projectIndex, setProjectIndex] = useState(null)
+  const activeProject = projects[projectIndex]
   const boardRef = useRef(null)
   const pageRef = useRef(null)
   const cardRef = useRef(null)
   const titleRef = useRef(null)
   const orbitLinkRef = useRef(null)
   const projectDialogRef = useRef(null)
+
+  // Content stays mounted after closing so the dialog can fade out with it.
+  const openProject = (index) => {
+    const dialog = projectDialogRef.current
+    setProjectIndex((index + projects.length) % projects.length)
+    if (!dialog.open) dialog.showModal()
+    dialog.scrollTop = 0
+  }
 
   useEffect(() => {
     if (opening === 'done') return
@@ -338,13 +347,6 @@ export default function MinimalPortfolio() {
       reducedMotion.removeEventListener('change', cancel)
     }
   }, [intro])
-
-  useEffect(() => {
-    if (activeProject) {
-      projectDialogRef.current.showModal()
-      projectDialogRef.current.scrollTop = 0
-    }
-  }, [activeProject])
 
   useEffect(() => {
     const page = pageRef.current
@@ -472,7 +474,7 @@ export default function MinimalPortfolio() {
                 className="entry project"
                 aria-haspopup="dialog"
                 aria-controls="project-dialog"
-                onClick={() => setActiveProject(project)}
+                onClick={() => openProject(index)}
                 onPointerMove={(event) => {
                   const rect = event.currentTarget.getBoundingClientRect()
                   event.currentTarget.style.setProperty('--x', `${(event.clientX - rect.left) / rect.width * 100}%`)
@@ -518,30 +520,38 @@ export default function MinimalPortfolio() {
         className="project-dialog"
         aria-labelledby="project-dialog-title"
         aria-describedby="project-dialog-summary"
-        onClose={() => setActiveProject(null)}
         onClick={(event) => {
           if (event.target === event.currentTarget) event.currentTarget.close()
         }}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowLeft') openProject(projectIndex - 1)
+          if (event.key === 'ArrowRight') openProject(projectIndex + 1)
+        }}
       >
-        {activeProject && (
+        {activeProject && (<>
           <div className="project-dialog-content">
             <header className="project-dialog-header">
-              <div>
+              <div key={activeProject.title}>
                 <h2 id="project-dialog-title">{activeProject.title}</h2>
                 <p id="project-dialog-summary">{activeProject.detail}</p>
               </div>
               <button type="button" className="project-dialog-close" aria-label="Close project details" onClick={() => projectDialogRef.current.close()}>×</button>
             </header>
-            <div className="project-dialog-body">
+            <div className="project-dialog-body" key={activeProject.title}>
               <img className="project-dialog-image" src={activeProject.image} alt={`${activeProject.title} preview`} />
               <h3>What I built</h3>
               {activeProject.highlights.map((highlight) => <p key={highlight}>{highlight}</p>)}
               <h3>Built with</h3>
-              <p className="project-stack">{activeProject.stack}</p>
+              <p className="project-tags">{activeProject.stack.split(' / ').map(tag => <span key={tag}>{tag}</span>)}</p>
               <a className="project-source" href={activeProject.href} target="_blank" rel="noreferrer">View on GitHub <span aria-hidden="true">↗</span></a>
             </div>
           </div>
-        )}
+          <nav className="project-dialog-nav" aria-label="Other projects">
+            <button type="button" onClick={() => openProject(projectIndex - 1)}>← PREV</button>
+            <span>{String(projectIndex + 1).padStart(2, '0')} / {String(projects.length).padStart(2, '0')}</span>
+            <button type="button" onClick={() => openProject(projectIndex + 1)}>NEXT →</button>
+          </nav>
+        </>)}
       </dialog>
 
       <div className="life-controls" aria-label="Game of Life controls">
