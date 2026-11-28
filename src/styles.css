@@ -313,6 +313,10 @@ canvas {
   z-index: 4;
   display: grid;
   gap: 16px;
+  padding: 16px 18px;
+  border: 1px solid #1c2220;
+  background: rgba(8, 9, 9, 0.78);
+  backdrop-filter: blur(3px);
   translate: 0 -50%;
 }
 
@@ -320,7 +324,7 @@ canvas {
   display: flex;
   gap: 14px;
   align-items: center;
-  color: #5d6964;
+  color: #6b7873;
   font: 13px/1 var(--font-pixel);
   letter-spacing: 0.18em;
   text-decoration: none;
@@ -334,15 +338,9 @@ canvas {
   transition: background 300ms ease, border-color 300ms ease, box-shadow 300ms ease, scale 420ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.section-nav-label {
-  opacity: 0;
-  translate: -8px 0;
-  transition: opacity 300ms ease, translate 420ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.section-nav:hover .section-nav-label,
-.section-nav a:focus-visible .section-nav-label,
-.section-nav a[aria-current] .section-nav-label { opacity: 1; translate: 0; }
+.section-nav-label { transition: translate 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+.section-nav a:hover .section-nav-label,
+.section-nav a[aria-current] .section-nav-label { translate: 4px 0; }
 .section-nav a:hover,
 .section-nav a:focus-visible { color: #e8fff6; outline: none; }
 .section-nav a[aria-current] { color: #b8f1dc; }
