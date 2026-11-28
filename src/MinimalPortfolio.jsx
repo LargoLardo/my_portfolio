@@ -496,12 +496,20 @@ export default function MinimalPortfolio() {
         <div className="section-row" data-scroll-layer>
           <h2>EDUCATION</h2>
           <div className="entries">
-            <article className="entry">
-              <div className="entry-heading"><h3>Systems Design Engineering, Waterloo</h3></div>
-              <p>B.A.Sc. candidate · 3.9 GPA · President’s Scholarship of Distinction.</p>
+            <article className="entry education-entry">
+              <img className="company-logo" src="/uwaterloo-crest-cropped.png" alt="" />
+              <div>
+                <div className="entry-heading"><h3>Systems Design Engineering, Waterloo</h3></div>
+                <p>B.A.Sc. candidate · 3.9 GPA · President’s Scholarship of Distinction.</p>
+              </div>
             </article>
           </div>
         </div>
+
+        <footer className="site-footer" data-scroll-layer>
+          <a href="mailto:logan.zhao@uwaterloo.ca">logan.zhao@uwaterloo.ca</a>
+          <button type="button" onClick={() => pageRef.current.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>BACK TO TOP ↑</button>
+        </footer>
       </section>
 
       <dialog
