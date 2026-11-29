@@ -371,13 +371,15 @@ export default function Boot() {
             <SectionHead index={4} label="education">
               <span id="education-title">where I’m <StepUnderline text="learning">learning</StepUnderline>.</span>
             </SectionHead>
-            <a className="school" href={profile.program} target="_blank" rel="noreferrer" data-reveal>
+            <a className="school draws-underline" href={profile.program} target="_blank" rel="noreferrer" data-reveal>
               <img className="school-crest" src={education.logo} alt="University of Waterloo crest" width="56" height="66" />
               <span className="school-text">
-                <span className="school-name">{education.school}</span>
+                <span className="school-name">
+                  <StepUnderline text={education.school} trigger="hover">{education.school}</StepUnderline>
+                  <PixelIcon name="arrow" size={1.5} className="school-arrow" />
+                </span>
                 <span className="school-detail">{education.detail.replace(/\.$/, '')}</span>
               </span>
-              <PixelIcon name="arrow" size={1.5} className="school-arrow" />
             </a>
           </section>
 
