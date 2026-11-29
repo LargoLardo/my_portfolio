@@ -9,8 +9,28 @@ const lerp = (from, to, amount) => from + (to - from) * amount
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 const smoothstep = t => t * t * (3 - 2 * t)
 
-// Gliders heading each diagonal, as [x, y] offsets.
+// A glider heading down and to the right, as [x, y] offsets; flipping an axis turns it.
 const GLIDER = [[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]]
+// How long a launched glider is escorted (see `guard`), in generations: about four seconds of travel.
+const ESCORT_GENERATIONS = 24
+
+const cellIndex = (board, x, y) => (((y % board.rows) + board.rows) % board.rows) * board.columns + (((x % board.columns) + board.columns) % board.columns)
+
+// For its first few seconds a launched glider has an escort: the band of cells three and four steps
+// out from it is kept empty, so nothing else on the board can reach it and wreck it before it's away.
+function guard(board, escorts) {
+  return escorts.filter((escort) => {
+    escort.age += 1
+    const centreX = escort.column + Math.round(escort.age / 4) * escort.flipX
+    const centreY = escort.row + Math.round(escort.age / 4) * escort.flipY
+    for (let y = -4; y <= 4; y += 1) {
+      for (let x = -4; x <= 4; x += 1) {
+        if (Math.max(Math.abs(x), Math.abs(y)) >= 3) board.cells[cellIndex(board, centreX + x, centreY + y)] = 0
+      }
+    }
+    return escort.age < ESCORT_GENERATIONS
+  })
+}
 
 // The title, set in Doto, one span per word so a narrow screen breaks it between the words.
 const WORDS = profile.name.toUpperCase().split(' ')
@@ -56,6 +76,8 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock 
   const boardRef = useRef(null)
   const viewRef = useRef({ tx: 0, ty: 0, scale: 1 })
   const hoverRef = useRef(-1)
+  const pressRef = useRef(null)
+  const escortsRef = useRef([])
   const pointerTypeRef = useRef('mouse')
   const coloursRef = useRef({ cell: '#53d66f', hover: '#ffb547' })
   const onDockRef = useRef(onDock)
@@ -114,6 +136,7 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock 
       canvas.style.height = `${height}px`
       context.setTransform(ratio, 0, 0, ratio, 0, 0)
       previousLayout = ''
+      escortsRef.current = []
     }
 
     const dock = () => {
@@ -243,6 +266,7 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock 
       const board = boardRef.current
       if (phaseRef.current !== 'name' && time - lastStep > STEP_MS) {
         board.cells = step(board.cells, board.columns, board.rows)
+        if (escortsRef.current.length) escortsRef.current = guard(board, escortsRef.current)
         board.generation += 1
         board.dirty = true
         lastStep = time
@@ -334,17 +358,30 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock 
     return row * board.columns + column
   }
 
+  // A glider launches into a little cleared room, heading down whichever diagonal has the most open
+  // board ahead of it, and gets an escort for its first few seconds, so every click visibly flies.
   const launchGlider = (index) => {
     const board = boardRef.current
-    const flipX = Math.random() < 0.5 ? 1 : -1
-    const flipY = Math.random() < 0.5 ? 1 : -1
     const column = index % board.columns
     const row = Math.floor(index / board.columns)
-    for (const [x, y] of GLIDER) {
-      const cellX = (column + (x - 1) * flipX + board.columns) % board.columns
-      const cellY = (row + (y - 1) * flipY + board.rows) % board.rows
-      board.cells[cellY * board.columns + cellX] = 1
+    const at = (x, y) => cellIndex(board, x, y)
+    const crowd = ([dx, dy]) => {
+      let count = Math.random() * 0.5
+      for (let distance = 2; distance <= 14; distance += 1) {
+        for (let y = -1; y <= 1; y += 1) {
+          for (let x = -1; x <= 1; x += 1) count += board.cells[at(column + dx * distance + x, row + dy * distance + y)]
+        }
+      }
+      return count
     }
+    const [, flipX, flipY] = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(way => [crowd(way), ...way]).sort((a, b) => a[0] - b[0])[0]
+    for (let y = -3; y <= 3; y += 1) {
+      for (let x = -3; x <= 3; x += 1) board.cells[at(column + x, row + y)] = 0
+    }
+    for (const [x, y] of GLIDER) {
+      board.cells[at(column + (x - 1) * flipX, row + (y - 1) * flipY)] = 1
+    }
+    escortsRef.current.push({ column, row, flipX, flipY, age: 0 })
     board.dirty = true
   }
 
@@ -360,6 +397,7 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock 
           const index = cellAt(event)
           if (index < 0) return
           event.currentTarget.setPointerCapture(event.pointerId)
+          pressRef.current = { x: event.clientX, y: event.clientY, drawing: false }
           launchGlider(index)
         }}
         onClick={(event) => {
@@ -372,8 +410,14 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock 
           const index = cellAt(event)
           hoverRef.current = index
           boardRef.current.dirty = true
-          if (event.buttons === 1 && index >= 0) boardRef.current.cells[index] = 1
+          // A click that wobbles a pixel shouldn't draw over the glider it just launched: drawing only
+          // starts once the drag has really moved.
+          const press = pressRef.current
+          if (event.buttons !== 1 || !press || index < 0) return
+          press.drawing ||= Math.hypot(event.clientX - press.x, event.clientY - press.y) > 12
+          if (press.drawing) boardRef.current.cells[index] = 1
         }}
+        onPointerUp={() => { pressRef.current = null }}
         onPointerLeave={() => {
           hoverRef.current = -1
           boardRef.current.dirty = true
