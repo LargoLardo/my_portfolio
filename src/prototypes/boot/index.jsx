@@ -48,6 +48,15 @@ const shortDate = (range) => range.split(' — ').map((part) => {
   const { month, year } = parseMonth(part)
   return `${months[month].slice(0, 3)} ’${String(year).slice(2)}`
 }).join(' – ')
+// Project spans read 'apr – jun ’26', with the year once when both ends share it.
+const projectDate = (range) => {
+  const [start, end] = range.split(' — ').map(parseMonth)
+  const month = ({ month: index }) => months[index].slice(0, 3)
+  const year = ({ year: value }) => `’${String(value).slice(2)}`
+  if (!end) return `${month(start)} ${year(start)}`
+  if (start.year === end.year) return `${month(start)} – ${month(end)} ${year(end)}`
+  return `${month(start)} ${year(start)} – ${month(end)} ${year(end)}`
+}
 const isCurrent = (range) => {
   const [start, end] = range.split(' — ').map(parseMonth)
   const today = new Date()
@@ -113,6 +122,7 @@ export default function Boot() {
   const [docked, setDocked] = useState(false)
   const trackRef = useRef(null)
   const playerRef = useRef(null)
+  const nameRef = useRef(null)
   const [active, setActive] = useState('me')
   const [narrow, setNarrow] = useState(() => matchMedia(NARROW).matches)
   const [drawer, setDrawer] = useState(false)
@@ -267,7 +277,7 @@ export default function Boot() {
 
       <a className="skip-link" href="#me">skip to content</a>
 
-      <BootScreen trackRef={trackRef} playerRef={playerRef} palette={palette} reducedMotion={reducedMotion} onDock={setDocked} />
+      <BootScreen trackRef={trackRef} playerRef={playerRef} nameRef={nameRef} palette={palette} reducedMotion={reducedMotion} onDock={setDocked} />
 
       <div className="mobile-bar">
         <button
@@ -314,7 +324,7 @@ export default function Boot() {
               <span className="led" aria-hidden="true" />
               {profile.location.toLowerCase()} · <time>{time}</time>
             </p>
-            <div id="hero-name"><NameCells /></div>
+            <div id="hero-name" ref={nameRef}><NameCells /></div>
             <p className="hero-hint" aria-hidden="true" />
             <p className="hero-role">
               studying{' '}
@@ -371,7 +381,7 @@ export default function Boot() {
                       <PixelIcon name="arrow" size={1.5} className="project-arrow" />
                     </span>
                     <span className="project-detail">{project.detail}</span>
-                    <span className="chip">{project.stack.split(' / ').slice(0, 2).join(' · ').toLowerCase()}</span>
+                    <span className="chip"><time>{projectDate(project.date)}</time></span>
                   </button>
                 </li>
               ))}

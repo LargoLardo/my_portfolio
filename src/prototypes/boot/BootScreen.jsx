@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { profile } from '../../content.js'
-import { nameCells } from '../phosphor/glyphs.js'
+import { glyphs } from '../cartridge/pixels.js'
 import { randomCells, step } from '../phosphor/lifeRules.js'
 import { SIZE } from './LifePlayer.jsx'
 
@@ -12,6 +12,28 @@ const smoothstep = t => t * t * (3 - 2 * t)
 
 // Gliders heading each diagonal, as [x, y] offsets.
 const GLIDER = [[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]]
+
+// The title is the page's own pixel name (same glyphs, same layout as cartridge's NameCells), so it
+// can fly down into the hero and hand over to it without a seam.
+const WORDS = ['LOGAN', 'ZHAO_']
+const noise = (seed) => {
+  const hash = Math.sin(seed * 127.1 + 311.7) * 43758.5453
+  return hash - Math.floor(hash)
+}
+
+function TitleGlyph({ letter, slot }) {
+  const rects = []
+  for (let y = 0; y < 7; y += 1) {
+    for (let x = 0; x < 5; x += 1) {
+      const delay = (slot * 6 + x) * 9 + noise(slot * 97 + y * 7 + x) * 110
+      rects.push(<rect key={`g${x}${y}`} className="ghost" x={x + 0.07} y={y + 0.07} width="0.86" height="0.86" />)
+      if (glyphs[letter][y][x] === '#') {
+        rects.push(<rect key={`p${x}${y}`} className="px is-on" x={x + 0.07} y={y + 0.07} width="0.86" height="0.86" style={{ '--d': `${Math.round(delay)}ms` }} />)
+      }
+    }
+  }
+  return <svg className={letter === '_' ? 'glyph is-cursor' : 'glyph'} viewBox="0 0 5 7" shapeRendering="crispEdges">{rects}</svg>
+}
 
 // Copy the player-sized window in the middle of the board out of it, or back into it.
 function readWindow(board) {
@@ -45,11 +67,12 @@ function writeWindow(board, { cells, levels, generation }) {
  * land exactly on the player's cells, then the board hands them over and hides. Scrolling back up
  * takes the player's cells back, so whatever was playing carries on across the full screen.
  */
-export default function BootScreen({ trackRef, playerRef, palette, reducedMotion, onDock }) {
+export default function BootScreen({ trackRef, playerRef, nameRef, palette, reducedMotion, onDock }) {
   const rootRef = useRef(null)
   const screenRef = useRef(null)
   const canvasRef = useRef(null)
   const frameRef = useRef(null)
+  const titleRef = useRef(null)
   const boardRef = useRef(null)
   const viewRef = useRef({ tx: 0, ty: 0, scale: 1 })
   const hoverRef = useRef(-1)
@@ -57,6 +80,7 @@ export default function BootScreen({ trackRef, playerRef, palette, reducedMotion
   const coloursRef = useRef({ cell: '#53d66f', hover: '#ffb547' })
   const onDockRef = useRef(onDock)
   const [phase, setPhase] = useState(reducedMotion ? 'done' : 'name')
+  const [drawn, setDrawn] = useState(false)
   const phaseRef = useRef(phase)
 
   useEffect(() => {
@@ -71,6 +95,8 @@ export default function BootScreen({ trackRef, playerRef, palette, reducedMotion
     const screen = screenRef.current
     const canvas = canvasRef.current
     const frameElement = frameRef.current
+    const title = titleRef.current
+    const titleWords = title.querySelector('.name-words')
     const context = canvas.getContext('2d')
     let animation = 0
     let last = 0
@@ -138,8 +164,17 @@ export default function BootScreen({ trackRef, playerRef, palette, reducedMotion
       // The first frame lands where the page already is, so a load part-way down doesn't animate.
       progress = progress === null || reducedMotion ? target : lerp(progress, target, 1 - Math.exp(-elapsed / 70))
       if (Math.abs(target - progress) < 0.0004) progress = target
-      const slot = playerRef.current?.screen?.getBoundingClientRect()
-      if (!slot) return
+      const screenElement = playerRef.current?.screen
+      if (!screenElement) return
+      // Targets in the page's flow still have scrolling left to do; aim for where they'll rest once the
+      // track is used up, so nothing dips down before it rises. The sidebar's player is sticky, so it stays put.
+      const remaining = Math.max(0, travel - scrollY)
+      const resting = (element, scrolls) => {
+        const box = element.getBoundingClientRect()
+        const lift = scrolls ? remaining : 0
+        return { left: box.left, top: box.top - lift, width: box.width, height: box.height }
+      }
+      const slot = resting(screenElement, !screenElement.closest('.sidebar'))
       if (docked && progress === 1) {
         // The player remounts when the layout crosses the phone breakpoint; hand the cells over again.
         if (playerRef.current !== adopted) dock()
@@ -162,7 +197,23 @@ export default function BootScreen({ trackRef, playerRef, palette, reducedMotion
       const windowY = (board.top + SIZE / 2) * cellSize
       const tx = lerp(windowX, slot.left + slot.width / 2, eased) - windowX * scale
       const ty = lerp(windowY, slot.top + slot.height / 2, eased) - windowY * scale
-      const key = `${rect.left.toFixed(1)},${rect.top.toFixed(1)},${rect.width.toFixed(1)},${rect.height.toFixed(1)},${tx.toFixed(1)},${ty.toFixed(1)}`
+      // The title flies from the middle of the screen onto the hero's name, shrinking to its cells.
+      // Its resting size is measured untransformed (offset sizes ignore transforms).
+      const titleBox = {
+        width: title.offsetWidth,
+        height: title.offsetHeight,
+        wordsLeft: titleWords.offsetLeft,
+        wordsTop: titleWords.offsetTop,
+        wordsWidth: titleWords.offsetWidth,
+      }
+      const heroElement = nameRef.current?.querySelector('.name-words')
+      const heroWords = heroElement && resting(heroElement, true)
+      const startX = (width - titleBox.width) / 2 + titleBox.wordsLeft
+      const startY = (innerHeight - titleBox.height) / 2 - innerHeight * 0.03 + titleBox.wordsTop
+      const wordsX = heroWords ? lerp(startX, heroWords.left, eased) : startX
+      const wordsY = heroWords ? lerp(startY, heroWords.top, eased) : startY
+      const titleScale = heroWords ? lerp(1, heroWords.width / titleBox.wordsWidth, eased) : 1
+      const key = `${rect.left.toFixed(1)},${rect.top.toFixed(1)},${rect.width.toFixed(1)},${rect.height.toFixed(1)},${tx.toFixed(1)},${ty.toFixed(1)},${wordsX.toFixed(1)},${wordsY.toFixed(1)}`
       if (key !== previousLayout) {
         previousLayout = key
         const radius = lerp(0, 3, eased)
@@ -173,6 +224,8 @@ export default function BootScreen({ trackRef, playerRef, palette, reducedMotion
         frameElement.style.width = `${rect.width}px`
         frameElement.style.height = `${rect.height}px`
         frameElement.style.borderRadius = `${radius}px`
+        title.style.transformOrigin = `${titleBox.wordsLeft}px ${titleBox.wordsTop}px`
+        title.style.transform = `translate(${wordsX - titleBox.wordsLeft}px, ${wordsY - titleBox.wordsTop}px) scale(${titleScale})`
         overlay.style.setProperty('--p', eased.toFixed(4))
         // The page around the board reads this to fade in as it lands.
         root.style.setProperty('--dock', eased.toFixed(4))
@@ -247,7 +300,7 @@ export default function BootScreen({ trackRef, playerRef, palette, reducedMotion
       root.removeAttribute('data-docked')
       root.removeAttribute('data-booted')
     }
-  }, [reducedMotion, trackRef, playerRef])
+  }, [reducedMotion, trackRef, playerRef, nameRef])
 
   // The cell colours follow the look (the handheld palette turns the intro into an LCD).
   useEffect(() => {
@@ -256,48 +309,48 @@ export default function BootScreen({ trackRef, playerRef, palette, reducedMotion
     if (boardRef.current) boardRef.current.dirty = true
   }, [palette])
 
-  // Opening: the name sweeps in alone, then life spreads outward from it.
+  // Opening: the title's cells draw themselves in on a dark screen, then life spreads outward from it.
   useEffect(() => {
     document.documentElement.toggleAttribute('data-booting', phase === 'name')
     if (phase === 'done') return
+    if (phase === 'name') {
+      let frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => setDrawn(true))
+      })
+      const hold = setTimeout(() => setPhase('spread'), 1250)
+      const skip = () => setPhase('spread')
+      const skipEvents = ['pointerdown', 'keydown', 'wheel', 'touchmove']
+      skipEvents.forEach(type => addEventListener(type, skip, { passive: true }))
+      return () => {
+        cancelAnimationFrame(frame)
+        clearTimeout(hold)
+        skipEvents.forEach(type => removeEventListener(type, skip))
+      }
+    }
+    setDrawn(true)
     const board = boardRef.current
     const { columns, rows, cellSize, width, height } = board
-    const position = index => [(index % columns + 0.5) * cellSize, (Math.floor(index / columns) + 0.5) * cellSize]
-    let births = []
-    if (phase === 'name') {
-      board.cells.fill(0)
-      board.levels.fill(0)
-      births = nameCells(columns, rows).map(index => [index, (position(index)[0] / width + Math.random() * 0.12) * 700])
-    } else {
-      for (let index = 0; index < columns * rows; index += 1) {
-        if (Math.random() >= DENSITY) continue
-        const [x, y] = position(index)
-        births.push([index, Math.hypot(x - width / 2, y - height / 2) / Math.hypot(width, height) * 1700 + Math.random() * 120])
-      }
+    const births = []
+    for (let index = 0; index < columns * rows; index += 1) {
+      if (Math.random() >= DENSITY) continue
+      const x = (index % columns + 0.5) * cellSize
+      const y = (Math.floor(index / columns) + 0.5) * cellSize
+      births.push([index, Math.hypot(x - width / 2, y - height / 2) / Math.hypot(width, height) * 1500 + Math.random() * 120])
     }
     births.sort((a, b) => a[1] - b[1])
     let animation
-    let hold
     let start
     let next = 0
     const tick = (time) => {
-      if (boardRef.current !== board) return setPhase(phase === 'name' ? 'spread' : 'done')
+      if (boardRef.current !== board) return setPhase('done')
       start ??= time
       while (next < births.length && births[next][1] <= time - start) board.cells[births[next++][0]] = 1
       board.dirty = true
       if (next < births.length) animation = requestAnimationFrame(tick)
-      else if (phase === 'name') hold = setTimeout(() => setPhase('spread'), 650)
       else setPhase('done')
     }
     animation = requestAnimationFrame(tick)
-    const skip = () => setPhase('spread')
-    const skipEvents = phase === 'name' ? ['pointerdown', 'keydown', 'wheel', 'touchmove'] : []
-    skipEvents.forEach(type => addEventListener(type, skip, { passive: true }))
-    return () => {
-      cancelAnimationFrame(animation)
-      clearTimeout(hold)
-      skipEvents.forEach(type => removeEventListener(type, skip))
-    }
+    return () => cancelAnimationFrame(animation)
   }, [phase])
 
   useEffect(() => () => document.documentElement.removeAttribute('data-booting'), [])
@@ -368,16 +421,15 @@ export default function BootScreen({ trackRef, playerRef, palette, reducedMotion
       >
         <canvas ref={canvasRef} className="boot-canvas" role="img" aria-label="Conway's Game of Life. Click the board to launch gliders, or drag to draw cells." />
       </div>
-      <div className="boot-scrim" aria-hidden="true" />
-
-      <div className="boot-copy" aria-hidden="true">
-        <p className="boot-kicker"><span className="boot-dot" />machine learning · creative tools · interactive systems</p>
-        <p className="boot-name">
-          {profile.name.toUpperCase().split('').map((letter, index) => (
-            <span key={index} style={{ '--i': index }}>{letter}</span>
+      <div className="boot-title" ref={titleRef} aria-hidden="true">
+        <span className={`name-words${drawn ? ' is-ready' : ''}`}>
+          {WORDS.map((word, line) => (
+            <span className="name-word" key={word}>
+              {[...word].map((letter, index) => <TitleGlyph key={index} letter={letter} slot={line * 5 + index} />)}
+            </span>
           ))}
-        </p>
-        <p className="boot-tagline">{profile.tagline.toLowerCase()}</p>
+        </span>
+        <p className="boot-tagline"><span className="caret">&gt;</span> {profile.tagline.toLowerCase()}</p>
       </div>
       <p className="boot-hint" aria-hidden="true">
         <span>scroll to dock</span><span className="boot-hint-arrow">↓</span>

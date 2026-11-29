@@ -23,6 +23,7 @@ export const projects = [
     title: 'Reminiscence',
     detail: 'iPhone video to VR-ready Gaussian splats in under two minutes.',
     stack: 'PYTORCH / SWIFT / UNITY / FASTAPI',
+    date: 'April 2026 — June 2026',
     href: 'https://github.com/LargoLardo/reminiscence',
     image: '/reminiscence.png',
     highlights: [
@@ -34,6 +35,7 @@ export const projects = [
     title: 'Hold’em AI',
     detail: 'An MCCFR poker solver that learned to beat heuristic agents.',
     stack: 'NUMPY / REACT / FLASK',
+    date: 'March 2026 — October 2026',
     href: 'https://github.com/LargoLardo/lard_plays_poker',
     image: '/poker.png',
     highlights: [
@@ -46,6 +48,7 @@ export const projects = [
     title: 'Chess Engine',
     detail: 'A policy/value network paired with MCTS, trained through self-play.',
     stack: 'PYTORCH / MCTS / VITE',
+    date: 'April 2026 — July 2026',
     href: 'https://github.com/LargoLardo/lard_plays_chess',
     image: '/chess.png',
     highlights: [
@@ -57,6 +60,7 @@ export const projects = [
     title: 'Advolve',
     detail: 'Evolving ad creatives with generative AI and predicted brain responses.',
     stack: 'NEXT.JS / PYTORCH / CLOUDFLARE / BASETEN',
+    date: 'September 2026',
     href: 'https://github.com/LargoLardo/advolve',
     image: '/advolve.jpg',
     highlights: [
