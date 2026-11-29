@@ -109,7 +109,16 @@ html[data-booting] {
   will-change: transform;
 }
 
-/* Corners notched a cell deep, like a pixel-art panel. */
+/* The plates' corners are notched a step deep, like a pixel-art panel. */
+.boot-title::before,
+.boot-hint {
+  clip-path: polygon(
+    var(--n) 0, calc(100% - var(--n)) 0, calc(100% - var(--n)) var(--n), 100% var(--n),
+    100% calc(100% - var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n)) 100%,
+    var(--n) 100%, var(--n) calc(100% - var(--n)), 0 calc(100% - var(--n)), 0 var(--n), var(--n) var(--n)
+  );
+}
+
 .boot-title::before {
   --n: var(--cell);
   content: '';
@@ -117,12 +126,8 @@ html[data-booting] {
   inset: 0;
   z-index: -1;
   background: var(--boot-plate);
-  clip-path: polygon(
-    var(--n) 0, calc(100% - var(--n)) 0, calc(100% - var(--n)) var(--n), 100% var(--n),
-    100% calc(100% - var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n)) 100%,
-    var(--n) 100%, var(--n) calc(100% - var(--n)), 0 calc(100% - var(--n)), 0 var(--n), var(--n) var(--n)
-  );
-  opacity: clamp(0, calc(1 - var(--p) * 1.7), 1);
+  /* Gone before the title leaves the shrinking board, so it never hangs over the page as a grey slab. */
+  opacity: clamp(0, calc(1 - var(--p) * 2.8), 1);
 }
 
 .boot-title .name-words {
@@ -173,10 +178,11 @@ html[data-booting] {
   align-items: center;
   gap: 10px;
   width: max-content;
+  --n: 3px;
   padding: 9px 14px;
   background: var(--boot-plate);
   translate: -50% 0;
-  color: var(--boot-dim);
+  color: var(--boot-text);
   font: 12px/1 var(--font-pixel);
   letter-spacing: 0.12em;
   text-transform: uppercase;
