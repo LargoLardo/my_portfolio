@@ -411,7 +411,7 @@ export default function Phosphor() {
             </Tile>
 
             <Tile className="t-stats" aria-labelledby="stats-label">
-              <TileHead label="by the numbers" id="stats-label">verified in content.js</TileHead>
+              <TileHead label="by the numbers" id="stats-label">at a glance</TileHead>
               <Stats reducedMotion={reducedMotion} />
             </Tile>
           </div>

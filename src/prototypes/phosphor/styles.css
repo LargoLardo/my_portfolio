@@ -403,6 +403,12 @@ html[data-booting] .nav { opacity: 0; translate: 0 -24px; pointer-events: none; 
 
 .bento-section { padding-top: 72px; scroll-margin-top: 64px; }
 .section-overview { padding-top: 96px; scroll-margin-top: 0; }
+/* The tiles around the docking board stay hidden until it has nearly settled, so the shrinking board never covers them. */
+.section-overview > .section-head,
+.section-overview .grid > :not(.t-screen) {
+  --in: clamp(0, calc((var(--dock, 1) - 0.92) * 12.5), 1);
+  filter: opacity(var(--in));
+}
 
 .section-head {
   display: flex;

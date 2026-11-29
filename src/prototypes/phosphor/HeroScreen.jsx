@@ -115,6 +115,8 @@ export default function HeroScreen({ ref, slotRef, running, onToggleRunning, red
       frameElement.style.height = `${rect.height}px`
       frameElement.style.borderRadius = `${radius}px`
       stage.style.setProperty('--p', eased.toFixed(4))
+      // The overview tiles read this to stay hidden until the board has nearly settled.
+      document.documentElement.style.setProperty('--dock', eased.toFixed(4))
       stage.toggleAttribute('data-docked', eased > 0.985)
     }
 
@@ -173,7 +175,11 @@ export default function HeroScreen({ ref, slotRef, running, onToggleRunning, red
       if (board.dirty || phaseRef.current !== 'done') paint(elapsed)
     }
 
-    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting })
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      // A jump past the hero can skip the frames that finish the dock, so settle the tiles here.
+      if (!visible && entry.boundingClientRect.top < 0) document.documentElement.style.setProperty('--dock', '1')
+    })
     observer.observe(stage)
     resize()
     addEventListener('resize', resize)
@@ -182,6 +188,7 @@ export default function HeroScreen({ ref, slotRef, running, onToggleRunning, red
       cancelAnimationFrame(animation)
       removeEventListener('resize', resize)
       observer.disconnect()
+      document.documentElement.style.removeProperty('--dock')
     }
   }, [reducedMotion, slotRef])
 
