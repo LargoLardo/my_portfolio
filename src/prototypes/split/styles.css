@@ -180,8 +180,9 @@ ul { list-style: none; }
 .bio { font: 400 16px/1.8 var(--sans); color: var(--ink-soft); text-wrap: pretty; }
 .note-heading { margin-bottom: 8px; font: 500 13px/1.2 var(--mono); color: var(--muted); }
 .note-line { font-size: 15.5px; line-height: 1.7; padding-left: 20px; position: relative; }
-.note-line::before, .bullets li::before, .role-toggle::before {
-  content: '>'; position: absolute; left: 0; font: 500 13px/inherit var(--mono); color: var(--accent);
+/* Inline markers sit on the first line's baseline however many lines the text wraps to. */
+.note-line::before, .bullets li::before, .role-line::before {
+  content: '>'; display: inline-block; width: 20px; margin-left: -20px; font: 500 13px var(--mono); color: var(--accent);
 }
 .bullets { display: grid; gap: 8px; }
 .bullets li { position: relative; padding-left: 20px; color: var(--ink-soft); line-height: 1.65; }
@@ -204,16 +205,17 @@ ul { list-style: none; }
 a.chip:hover { translate: 0 -1px; box-shadow: 0 0 0 1px var(--line-strong) inset, 0 4px 10px -6px rgba(29, 36, 33, 0.4); }
 
 .role + .role { margin-top: 4px; }
+/* Flex-wrap keeps a long role on one line and drops the date underneath instead of splitting the company. */
 .role-toggle {
-  position: relative; width: 100%; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px;
-  padding: 3px 0 3px 20px; border-radius: 8px; text-align: left;
+  position: relative; width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px;
+  padding: 3px 0; border-radius: 8px; text-align: left;
 }
-.role-toggle::before { transition: translate 0.3s var(--ease); }
-.role-toggle:hover::before, .role.is-open .role-toggle::before { translate: 3px 0; }
-.role-line { font-size: 15.5px; line-height: 1.7; }
+.role-line::before { transition: translate 0.3s var(--ease); }
+.role-toggle:hover .role-line::before, .role.is-open .role-line::before { translate: 3px 0; }
+.role-line { padding-left: 20px; font-size: 15.5px; line-height: 1.7; }
 .role-at { color: var(--faint); }
 .nowrap { white-space: nowrap; }
-.role-meta { display: inline-flex; align-items: center; gap: 10px; font: 500 12px/1 var(--mono); color: var(--muted); white-space: nowrap; }
+.role-meta { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; font: 500 12px/1 var(--mono); color: var(--muted); white-space: nowrap; }
 .role-sign { position: relative; width: 18px; height: 18px; border: 1px solid var(--line-strong); border-radius: 5px; transition: background-color 0.3s, border-color 0.3s; }
 .role-sign::before, .role-sign::after { content: ''; position: absolute; inset: 50% 4px auto; height: 1.5px; margin-top: -0.75px; background: currentColor; transition: rotate 0.4s var(--ease); }
 .role-sign::after { rotate: 90deg; }
