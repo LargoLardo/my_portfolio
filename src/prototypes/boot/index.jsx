@@ -375,9 +375,7 @@ export default function Boot() {
               <img className="school-crest" src={education.logo} alt="University of Waterloo crest" width="56" height="66" />
               <span className="school-text">
                 <span className="school-name">{education.school}</span>
-                <span className="school-chips">
-                  {education.detail.replace(/\.$/, '').split(' · ').map(item => <span key={item} className="pixel-box">{item}</span>)}
-                </span>
+                <span className="school-detail">{education.detail.replace(/\.$/, '')}</span>
               </span>
               <PixelIcon name="arrow" size={1.5} className="school-arrow" />
             </a>

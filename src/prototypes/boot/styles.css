@@ -350,9 +350,33 @@ html[data-booting] {
   transition: color 0.2s, box-shadow 0.2s;
 }
 
-.boot :is(.role-head:hover, .school:hover) .pixel-box {
+.boot .role-head:hover .pixel-box {
   --edge: var(--ink);
   color: var(--ink);
+}
+
+/* Education is a plain line: crest, school, and its details as text, with no card or chips around it. */
+.boot .school {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.boot .school:hover {
+  translate: none;
+  box-shadow: none;
+}
+
+.boot .school-name {
+  margin-bottom: 6px;
+}
+
+.boot .school-detail {
+  display: block;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.5;
 }
 
 /* Without the hover hint under the name, the about section can sit a little closer. */
