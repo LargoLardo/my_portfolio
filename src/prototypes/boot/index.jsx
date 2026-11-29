@@ -416,7 +416,7 @@ export default function Boot() {
           <Wordmark palette={theme} />
           <div className="footer-bar">
             <p><span className="copyright">©</span> 2026 logan zhao</p>
-            <p className="colophon">set in Geist &amp; Departure Mono · built with React + Vite · rule B3/S23</p>
+            <p className="colophon">set in Geist, Departure Mono &amp; Doto · built with React + Vite · rule B3/S23</p>
             <p><a href="#me">back to top ↑</a></p>
           </div>
         </div>

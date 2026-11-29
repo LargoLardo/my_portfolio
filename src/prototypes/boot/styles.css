@@ -155,6 +155,7 @@ html[data-booting] {
   color: var(--boot-text);
   font: 14px/1.6 var(--font-pixel);
   text-align: center;
+  text-wrap: balance;
   text-shadow: 0 0 6px rgb(0 0 0 / 0.95), 0 0 16px rgb(0 0 0 / 0.8);
   opacity: clamp(0, calc(1 - var(--p) * 3), 1);
   translate: 0 calc(var(--p) * -40px);
@@ -388,6 +389,11 @@ html[data-booting] {
 @media (max-width: 959px) {
   .boot .mobile-bar {
     border-bottom-color: transparent;
+  }
+
+  /* The drawer hangs straight off the bar (the desktop offset is for the sticky player). */
+  .boot .sidebar {
+    top: 60px;
   }
 
   .boot-name {
