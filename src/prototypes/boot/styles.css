@@ -22,7 +22,6 @@ html[data-booting] {
   --boot-hover: #ffb547;
   --boot-name: #fff;
   --boot-text: #95a29a;
-  --boot-dim: #5d6a63;
   --boot-accent: #53d66f;
   --boot-glow: 83 214 111;
   --font-display: 'Doto', 'Departure Mono', monospace;
@@ -162,51 +161,46 @@ html[data-booting] {
   filter: opacity(0);
 }
 
+/* The only hint: an arrow on a small black tile, so it reads over the busiest board. It's a button
+   too, for anyone who'd rather click than scroll. */
 .boot-hint {
   position: absolute;
   /* The board is as tall as the largest viewport; keep the hint above a phone's toolbar. */
   bottom: calc(28px + 100lvh - 100svh);
   left: 50%;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: max-content;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.9);
+  box-shadow: 0 0 20px 8px rgb(0 0 0 / 0.6);
+  color: var(--boot-accent);
   translate: -50% 0;
-  color: var(--boot-text);
-  text-shadow: 0 0 6px rgb(0 0 0 / 0.95), 0 0 16px rgb(0 0 0 / 0.85);
-  font: 12px/1 var(--font-pixel);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   opacity: calc(1 - var(--p) * 5);
-  transition: filter 1s var(--ease) 1s;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: filter 1s var(--ease) 1s, border-color 0.2s;
+}
+
+.boot-hint:hover {
+  border-color: rgb(var(--boot-glow) / 0.55);
+}
+
+.boot-hint:focus-visible {
+  outline: 2px solid var(--boot-accent);
+  outline-offset: 3px;
+}
+
+.boot-hint .pixel-icon {
+  filter: drop-shadow(0 0 4px rgb(var(--boot-glow) / 0.6));
+  animation: boot-nudge 1.6s var(--ease) infinite;
 }
 
 [data-phase='name'] .boot-hint {
   filter: opacity(0);
-}
-
-.boot-hint-arrow {
-  color: var(--boot-accent);
-  animation: boot-nudge 1.6s var(--ease) infinite;
-}
-
-.boot-hint-extra {
-  padding-left: 12px;
-  border-left: 1px solid color-mix(in srgb, var(--boot-dim) 50%, transparent);
-}
-
-.on-touch {
-  display: none;
-}
-
-@media (hover: none) {
-  .on-mouse {
-    display: none;
-  }
-
-  .on-touch {
-    display: inline;
-  }
 }
 
 @keyframes boot-nudge {
@@ -450,10 +444,6 @@ html[data-booting] {
   .boot .is-inline .lp-gen {
     grid-area: gen;
     margin: 0;
-  }
-
-  .boot-hint-extra {
-    display: none;
   }
 }
 

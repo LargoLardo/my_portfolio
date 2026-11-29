@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { profile } from '../../content.js'
+import PixelIcon from '../cartridge/PixelIcon.jsx'
 import { randomCells, step } from '../phosphor/lifeRules.js'
 import { SIZE } from './LifePlayer.jsx'
 
@@ -435,10 +436,14 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock 
         </p>
         <p className="boot-tagline"><span className="caret">&gt;</span> {profile.tagline.toLowerCase()}</p>
       </div>
-      <p className="boot-hint" aria-hidden="true">
-        <span>scroll to dock</span><span className="boot-hint-arrow">↓</span>
-        <span className="boot-hint-extra"><span className="on-mouse">click</span><span className="on-touch">tap</span> to launch gliders</span>
-      </p>
+      <button
+        type="button"
+        className="boot-hint"
+        aria-label="Scroll to the page"
+        onClick={() => scrollTo({ top: trackRef.current.offsetHeight, behavior: 'smooth' })}
+      >
+        <PixelIcon name="down" size={2} />
+      </button>
 
       <div className="boot-frame" ref={frameRef} aria-hidden="true" />
     </div>
