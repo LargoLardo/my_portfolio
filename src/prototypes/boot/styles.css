@@ -99,10 +99,10 @@ html[data-booting] {
   top: 50%;
   left: 50%;
   z-index: -1;
-  width: min(1180px, 100vw);
-  height: min(520px, 70vh);
+  width: min(1280px, 110vw);
+  height: min(600px, 76vh);
   translate: -50% -54%;
-  background: radial-gradient(closest-side, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.42) 55%, transparent);
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.92), rgb(0 0 0 / 0.8) 45%, rgb(0 0 0 / 0.45) 72%, transparent);
 }
 
 .boot-name {
@@ -121,9 +121,10 @@ html[data-booting] {
   text-shadow:
     0 0 0.1em rgb(var(--boot-glow) / 0.4),
     0 0 0.05em rgb(0 0 0),
-    0 0 0.16em rgb(0 0 0 / 0.95),
-    0 0 0.4em rgb(0 0 0 / 0.85),
-    0 0 0.9em rgb(0 0 0 / 0.6);
+    0 0 0.12em rgb(0 0 0),
+    0 0 0.24em rgb(0 0 0),
+    0 0 0.5em rgb(0 0 0 / 0.9),
+    0 0 1em rgb(0 0 0 / 0.7);
 }
 
 .boot-word {
@@ -148,7 +149,7 @@ html[data-booting] {
   font: 14px/1.6 var(--font-pixel);
   text-align: center;
   text-wrap: balance;
-  text-shadow: 0 0 6px rgb(0 0 0 / 0.95), 0 0 16px rgb(0 0 0 / 0.8);
+  text-shadow: 0 0 4px rgb(0 0 0), 0 0 10px rgb(0 0 0), 0 0 22px rgb(0 0 0 / 0.85);
   transition: filter 0.9s var(--ease) 0.2s;
 }
 
