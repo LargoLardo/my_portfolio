@@ -35,24 +35,18 @@ html[data-booting] {
   pointer-events: none;
 }
 
-/* Docked, the player has the cells, so the board fades out over its own copy of them. The title
-   lingers a beat longer while the hero's cells wave in underneath it. */
+/* Docked, the player has the cells, so the board fades out over its own copy of them. */
 .boot-screen[data-docked] {
   visibility: hidden;
-  transition: visibility 0s 0.6s;
+  transition: visibility 0s 0.3s;
 }
 
-.boot-board,
-.boot-title {
+.boot-board {
   transition: opacity 0.22s;
 }
 
-.boot-screen[data-docked] :is(.boot-board, .boot-title) {
+.boot-screen[data-docked] .boot-board {
   opacity: 0;
-}
-
-.boot-screen[data-docked] .boot-title {
-  transition: opacity 0.4s var(--ease) 0.12s;
 }
 
 .boot-board {
@@ -82,10 +76,9 @@ html[data-booting] {
 }
 
 /* The title: the name in Doto over the board, held off the busy cells by a black glow that hugs the
-   letters rather than a panel. As the board docks, each word flies onto its half of the hero's pixel
-   name; the glow lifts off and the letters take the page's ink, then hand over to the hero's cells. */
+   letters rather than a panel. It just lifts away as you start scrolling; the page's own name comes
+   in with the rest of the hero once the board docks. */
 .boot-title {
-  --halo: clamp(0, calc(1 - var(--p) * 2.4), 1);
   position: absolute;
   inset: 0;
   display: grid;
@@ -95,6 +88,8 @@ html[data-booting] {
   padding: 0 24px 3vh;
   text-align: center;
   isolation: isolate;
+  opacity: clamp(0, calc(1 - var(--p) * 4), 1);
+  translate: 0 calc(var(--p) * -60px);
 }
 
 /* A soft dark pool under the whole title, so the board settles down behind it. */
@@ -108,7 +103,6 @@ html[data-booting] {
   height: min(520px, 70vh);
   translate: -50% -54%;
   background: radial-gradient(closest-side, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.42) 55%, transparent);
-  opacity: var(--halo);
 }
 
 .boot-name {
@@ -116,7 +110,7 @@ html[data-booting] {
   flex-wrap: wrap;
   justify-content: center;
   column-gap: 0.32em;
-  color: color-mix(in srgb, var(--ink) calc(var(--p) * 100%), var(--boot-name));
+  color: var(--boot-name);
   font-family: var(--font-display);
   font-size: clamp(64px, 8.4vw, 150px);
   font-weight: 900;
@@ -125,17 +119,15 @@ html[data-booting] {
   letter-spacing: -0.01em;
   /* A tight phosphor bloom over a deep black glow that fills in between the dots. */
   text-shadow:
-    0 0 0.1em rgb(var(--boot-glow) / calc(0.4 * var(--halo))),
-    0 0 0.05em rgb(0 0 0 / var(--halo)),
-    0 0 0.16em rgb(0 0 0 / calc(0.95 * var(--halo))),
-    0 0 0.4em rgb(0 0 0 / calc(0.85 * var(--halo))),
-    0 0 0.9em rgb(0 0 0 / calc(0.6 * var(--halo)));
+    0 0 0.1em rgb(var(--boot-glow) / 0.4),
+    0 0 0.05em rgb(0 0 0),
+    0 0 0.16em rgb(0 0 0 / 0.95),
+    0 0 0.4em rgb(0 0 0 / 0.85),
+    0 0 0.9em rgb(0 0 0 / 0.6);
 }
 
 .boot-word {
   display: inline-flex;
-  transform-origin: 0 0;
-  will-change: transform;
 }
 
 .boot-word > span {
@@ -157,8 +149,6 @@ html[data-booting] {
   text-align: center;
   text-wrap: balance;
   text-shadow: 0 0 6px rgb(0 0 0 / 0.95), 0 0 16px rgb(0 0 0 / 0.8);
-  opacity: clamp(0, calc(1 - var(--p) * 3), 1);
-  translate: 0 calc(var(--p) * -40px);
   transition: filter 0.9s var(--ease) 0.2s;
 }
 
@@ -290,8 +280,8 @@ html[data-booting] {
 
 /* ---------- the hero arrives around its name ---------- */
 
-/* The name lands first; its lines rise in after it, one by one, and the tagline types itself out. */
-.boot .hero > :is(.eyebrow-live, .hero-role, .hero-tagline) {
+/* Once the board docks, the hero rises in line by line, name included, and the tagline types itself out. */
+.boot .hero > :is(.eyebrow-live, #hero-name, .hero-role, .hero-tagline) {
   opacity: 0;
   translate: 0 10px;
   transition:
@@ -299,15 +289,19 @@ html[data-booting] {
     translate 0.8s var(--ease) var(--in-delay, 0ms);
 }
 
+.boot .hero > #hero-name {
+  --in-delay: 80ms;
+}
+
 .boot .hero > .hero-role {
-  --in-delay: 140ms;
+  --in-delay: 170ms;
 }
 
 .boot .hero > .hero-tagline {
   --in-delay: 260ms;
 }
 
-:root[data-booted] .boot .hero > :is(.eyebrow-live, .hero-role, .hero-tagline) {
+:root[data-booted] .boot .hero > :is(.eyebrow-live, #hero-name, .hero-role, .hero-tagline) {
   opacity: 1;
   translate: 0 0;
 }
@@ -337,12 +331,6 @@ html[data-booting] {
 
 .boot .footer {
   --footer-ghost: transparent;
-}
-
-/* The flying title stands in for the hero's name; its cells fold away until the board docks (when the
-   title is exactly over them), then flip in underneath it in the name's own left-to-right wave. */
-:root:not([data-docked]) .boot .hero-name .px.is-on {
-  transform: scaleX(0);
 }
 
 /* ---------- fewer rules: spacing does the grouping ---------- */

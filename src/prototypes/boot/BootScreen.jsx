@@ -12,7 +12,7 @@ const smoothstep = t => t * t * (3 - 2 * t)
 // Gliders heading each diagonal, as [x, y] offsets.
 const GLIDER = [[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]]
 
-// The title, set in Doto, one span per word so each word can fly onto its half of the hero's pixel name.
+// The title, set in Doto, one span per word so a narrow screen breaks it between the words.
 const WORDS = profile.name.toUpperCase().split(' ')
 
 // Copy the player-sized window in the middle of the board out of it, or back into it.
@@ -47,7 +47,7 @@ function writeWindow(board, { cells, levels, generation }) {
  * land exactly on the player's cells, then the board hands them over and hides. Scrolling back up
  * takes the player's cells back, so whatever was playing carries on across the full screen.
  */
-export default function BootScreen({ trackRef, playerRef, nameRef, reducedMotion, onDock }) {
+export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock }) {
   const rootRef = useRef(null)
   const screenRef = useRef(null)
   const canvasRef = useRef(null)
@@ -75,7 +75,6 @@ export default function BootScreen({ trackRef, playerRef, nameRef, reducedMotion
     const screen = screenRef.current
     const canvas = canvasRef.current
     const frameElement = frameRef.current
-    const words = [...titleRef.current.querySelectorAll('.boot-word')]
     const context = canvas.getContext('2d')
     let animation = 0
     let last = 0
@@ -176,23 +175,7 @@ export default function BootScreen({ trackRef, playerRef, nameRef, reducedMotion
       const windowY = (board.top + SIZE / 2) * cellSize
       const tx = lerp(windowX, slot.left + slot.width / 2, eased) - windowX * scale
       const ty = lerp(windowY, slot.top + slot.height / 2, eased) - windowY * scale
-      // Each title word flies from the middle of the screen onto its word of the hero's pixel name,
-      // shrinking to the width of its letters (not the cursor) and meeting it on its centre line.
-      // Resting spots are untransformed offsets; .boot-title spans the viewport from its top-left.
-      const heroWords = nameRef.current?.querySelectorAll('.name-word') ?? []
-      const wordMoves = words.map((word, index) => {
-        const start = { left: word.offsetLeft, top: word.offsetTop, width: word.offsetWidth, height: word.offsetHeight }
-        const letters = heroWords[index]?.querySelectorAll('.glyph:not(.is-cursor)')
-        if (!letters?.length) return ''
-        const first = resting(letters[0], true)
-        const last = letters[letters.length - 1].getBoundingClientRect()
-        const wordScale = lerp(1, (last.right - first.left) / start.width, eased)
-        const centre = lerp(start.top + start.height / 2, first.top + first.height / 2, eased)
-        const x = lerp(start.left, first.left, eased) - start.left
-        const y = centre - (start.height * wordScale) / 2 - start.top
-        return `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${wordScale.toFixed(4)})`
-      })
-      const key = `${rect.left.toFixed(1)},${rect.top.toFixed(1)},${rect.width.toFixed(1)},${rect.height.toFixed(1)},${tx.toFixed(1)},${ty.toFixed(1)},${wordMoves.join()}`
+      const key = `${rect.left.toFixed(1)},${rect.top.toFixed(1)},${rect.width.toFixed(1)},${rect.height.toFixed(1)},${tx.toFixed(1)},${ty.toFixed(1)}`
       if (key !== previousLayout) {
         previousLayout = key
         const radius = lerp(0, 3, eased)
@@ -203,9 +186,8 @@ export default function BootScreen({ trackRef, playerRef, nameRef, reducedMotion
         frameElement.style.width = `${rect.width}px`
         frameElement.style.height = `${rect.height}px`
         frameElement.style.borderRadius = `${radius}px`
-        words.forEach((word, index) => { word.style.transform = wordMoves[index] })
         overlay.style.setProperty('--p', eased.toFixed(4))
-        // The page around the board reads this to fade in as it lands.
+        // The title fades on this as you start scrolling; the page around the board fades in on it as it lands.
         root.style.setProperty('--dock', eased.toFixed(4))
       }
       if (progress === 1 && !docked) dock()
@@ -278,7 +260,7 @@ export default function BootScreen({ trackRef, playerRef, nameRef, reducedMotion
       root.removeAttribute('data-docked')
       root.removeAttribute('data-booted')
     }
-  }, [reducedMotion, trackRef, playerRef, nameRef])
+  }, [reducedMotion, trackRef, playerRef])
 
   // The cell colours live in CSS with the rest of the intro's palette.
   useEffect(() => {

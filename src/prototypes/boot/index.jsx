@@ -138,7 +138,6 @@ export default function Boot() {
   const [booted, setBooted] = useState(reducedMotion)
   const trackRef = useRef(null)
   const playerRef = useRef(null)
-  const nameRef = useRef(null)
   const [active, setActive] = useState('me')
   const [narrow, setNarrow] = useState(() => matchMedia(NARROW).matches)
   const [drawer, setDrawer] = useState(false)
@@ -259,7 +258,7 @@ export default function Boot() {
     <div className="cartridge boot">
       <a className="skip-link" href="#me">skip to content</a>
 
-      <BootScreen trackRef={trackRef} playerRef={playerRef} nameRef={nameRef} reducedMotion={reducedMotion} onDock={(value) => {
+      <BootScreen trackRef={trackRef} playerRef={playerRef} reducedMotion={reducedMotion} onDock={(value) => {
         setDocked(value)
         if (value) setBooted(true)
       }} />
@@ -305,7 +304,7 @@ export default function Boot() {
               <span className="led" aria-hidden="true" />
               {profile.location.toLowerCase()} · <time>{time}</time>
             </p>
-            <div id="hero-name" ref={nameRef}><NameCells /></div>
+            <div id="hero-name"><NameCells /></div>
             <p className="hero-role">
               studying{' '}
               <a className="marker marker-yellow marker-crest" href={profile.program} target="_blank" rel="noreferrer">
