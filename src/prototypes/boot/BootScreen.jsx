@@ -340,6 +340,47 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock 
 
   useEffect(() => () => document.documentElement.removeAttribute('data-booting'), [])
 
+  // The intro has no resting place part-way: the board follows the scroll continuously, but when a
+  // scroll comes to rest inside the track it carries on to the end it was heading for. A small nudge
+  // (under 6% of the way) falls back to where it came from instead. A finger still on the screen holds it.
+  useEffect(() => {
+    if (reducedMotion) return
+    let timer = 0
+    let lastY = scrollY
+    let heading = 0
+    let touching = false
+    const settle = () => {
+      const travel = trackRef.current?.offsetHeight ?? 0
+      if (touching || travel <= 0 || scrollY <= 0 || scrollY >= travel - 1) return
+      const progress = scrollY / travel
+      const forward = heading > 0 ? progress > 0.06 : heading < 0 ? progress > 0.94 : progress > 0.5
+      scrollTo({ top: forward ? travel : 0, behavior: 'smooth' })
+    }
+    const later = () => {
+      clearTimeout(timer)
+      timer = setTimeout(settle, 120)
+    }
+    const onScroll = () => {
+      if (scrollY !== lastY) heading = Math.sign(scrollY - lastY)
+      lastY = scrollY
+      later()
+    }
+    const onTouchStart = () => {
+      touching = true
+      clearTimeout(timer)
+    }
+    const onTouchEnd = () => {
+      touching = false
+      later()
+    }
+    const events = [['scroll', onScroll], ['touchstart', onTouchStart], ['touchend', onTouchEnd], ['touchcancel', onTouchEnd]]
+    events.forEach(([type, listener]) => addEventListener(type, listener, { passive: true }))
+    return () => {
+      clearTimeout(timer)
+      events.forEach(([type, listener]) => removeEventListener(type, listener))
+    }
+  }, [reducedMotion, trackRef])
+
   // Keyboard users tabbing into the page skip straight past the intro.
   useEffect(() => {
     const onFocus = (event) => {
