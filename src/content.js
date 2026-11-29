@@ -3,7 +3,7 @@
 export const profile = {
   name: 'Logan Zhao',
   handle: 'LargoLardo',
-  tagline: 'One of the builders of all time for sure.',
+  tagline: 'One of the builders of all time.',
   about: 'Systems Design Engineering student @ uwaterloo, working across machine learning, creative tools, and interactive systems.',
   location: 'Waterloo, ON',
   timeZone: 'America/Toronto',
