@@ -20,7 +20,7 @@ html[data-booting] {
   --boot-bg: radial-gradient(120% 90% at 50% 45%, #0a1410 0%, #070a09 55%, #050706 100%);
   --boot-cell: #53d66f;
   --boot-hover: #ffb547;
-  --boot-name: #f1fff4;
+  --boot-name: #fff;
   --boot-text: #95a29a;
   --boot-dim: #5d6a63;
   --boot-accent: #53d66f;
@@ -99,10 +99,10 @@ html[data-booting] {
   top: 50%;
   left: 50%;
   z-index: -1;
-  width: min(1280px, 110vw);
-  height: min(600px, 76vh);
+  width: min(1400px, 120vw);
+  height: min(640px, 80vh);
   translate: -50% -54%;
-  background: radial-gradient(closest-side, rgb(0 0 0 / 0.92), rgb(0 0 0 / 0.8) 45%, rgb(0 0 0 / 0.45) 72%, transparent);
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.97), rgb(0 0 0 / 0.93) 50%, rgb(0 0 0 / 0.6) 76%, transparent);
 }
 
 .boot-name {
@@ -119,12 +119,13 @@ html[data-booting] {
   letter-spacing: -0.01em;
   /* A tight phosphor bloom over a deep black glow that fills in between the dots. */
   text-shadow:
-    0 0 0.1em rgb(var(--boot-glow) / 0.4),
-    0 0 0.05em rgb(0 0 0),
-    0 0 0.12em rgb(0 0 0),
-    0 0 0.24em rgb(0 0 0),
-    0 0 0.5em rgb(0 0 0 / 0.9),
-    0 0 1em rgb(0 0 0 / 0.7);
+    0 0 0.08em rgb(var(--boot-glow) / 0.35),
+    0 0 0.06em rgb(0 0 0),
+    0 0 0.14em rgb(0 0 0),
+    0 0 0.14em rgb(0 0 0),
+    0 0 0.3em rgb(0 0 0),
+    0 0 0.6em rgb(0 0 0 / 0.95),
+    0 0 1.1em rgb(0 0 0 / 0.8);
 }
 
 .boot-word {
@@ -145,7 +146,7 @@ html[data-booting] {
 
 .boot-tagline {
   max-width: 44ch;
-  color: var(--boot-text);
+  color: #c3cec7;
   font: 14px/1.6 var(--font-pixel);
   text-align: center;
   text-wrap: balance;
