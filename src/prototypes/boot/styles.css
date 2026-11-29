@@ -346,6 +346,30 @@ html[data-booting] {
 
 /* ---------- fewer rules: spacing does the grouping ---------- */
 
+/* The stepped chips keep their pixel outline, but dimmed so they label rather than shout; the row
+   you're on brings its chips up to full ink. */
+.boot .pixel-box {
+  --edge: color-mix(in srgb, var(--ink) 26%, transparent);
+  background: transparent;
+  color: var(--text);
+  box-shadow:
+    0 -2px 0 0 var(--edge),
+    0 2px 0 0 var(--edge),
+    -2px 0 0 0 var(--edge),
+    2px 0 0 0 var(--edge);
+  transition: color 0.2s, box-shadow 0.2s;
+}
+
+.boot :is(.role-head:hover, .school:hover) .pixel-box {
+  --edge: var(--ink);
+  color: var(--ink);
+}
+
+/* Without the hover hint under the name, the about section can sit a little closer. */
+.boot .about {
+  margin-top: 92px;
+}
+
 .boot .section-head::before {
   display: none;
 }
