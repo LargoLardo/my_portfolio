@@ -188,6 +188,8 @@ export default function Cartridge() {
     return () => {
       document.documentElement.classList.remove('is-locked')
       removeEventListener('keydown', onKey)
+      // The drawer goes inert when it closes, so hand focus back to the button that opened it.
+      if (document.getElementById('sidebar').contains(document.activeElement)) document.getElementById('menu-toggle').focus()
     }
   }, [drawer])
 
@@ -255,6 +257,7 @@ export default function Cartridge() {
       <div className="mobile-bar">
         <button
           type="button"
+          id="menu-toggle"
           className="ctl"
           aria-expanded={drawer}
           aria-controls="sidebar"
