@@ -8,6 +8,9 @@ const CELL = 7
 const STEP_MS = 150
 // Each pattern plays like a track, then the player moves on.
 const TRACK_LENGTH = 150
+// Scrolling the page winds the simulation up to this many times its resting speed.
+const SCROLL_BOOST = 4
+const GLIDER = [[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]]
 
 // Track one is whatever the intro board left in the player's window when it docked.
 const patterns = [{ name: 'primordial soup', note: 'the intro board, docked and still running', soup: true }, ...famous]
@@ -62,6 +65,15 @@ export default function LifePlayer({ ref, palette, live, className = '' }) {
       const { cells, levels, generation: at } = boardRef.current
       return { cells: cells.slice(), levels: levels.slice(), generation: at }
     },
+    // Drop a glider somewhere on the screen, heading a random diagonal (the board wraps, so it keeps going).
+    spark() {
+      const { cells } = boardRef.current
+      const left = Math.floor(Math.random() * SIZE)
+      const top = Math.floor(Math.random() * SIZE)
+      const flipX = Math.random() < 0.5 ? 1 : -1
+      const flipY = Math.random() < 0.5 ? 1 : -1
+      for (const [x, y] of GLIDER) cells[((top + y * flipY + SIZE) % SIZE) * SIZE + ((left + x * flipX + SIZE) % SIZE)] = 1
+    },
   }), [])
 
   useEffect(() => {
@@ -83,11 +95,16 @@ export default function LifePlayer({ ref, palette, live, className = '' }) {
     let frame = 0
     let visible = false
     let lastStep = 0
+    let lastScroll = scrollY
+    let boost = 0
 
     const draw = (time) => {
       const board = boardRef.current
       const { running: playing, track: current, load: loadTrack } = controlRef.current
-      if (playing && time - lastStep > STEP_MS) {
+      // The page's scroll speed feeds the simulation, easing back to its own pace when you stop.
+      boost = Math.max(boost * 0.94, Math.min(1, Math.abs(scrollY - lastScroll) / 36))
+      lastScroll = scrollY
+      if (playing && time - lastStep > STEP_MS / (1 + boost * SCROLL_BOOST)) {
         lastStep = time
         board.cells = nextGeneration(board.cells, SIZE, SIZE)
         board.generation += 1

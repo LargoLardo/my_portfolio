@@ -126,7 +126,8 @@ html[data-booting] {
 }
 
 .boot-title .name-words {
-  filter: drop-shadow(0 0 calc(var(--cell) * 0.7) rgb(var(--boot-glow) / calc(0.45 - var(--p) * 0.45)));
+  /* The glow eases down to the hero's own, so the hand-off matches. */
+  filter: drop-shadow(0 0 calc(var(--cell) * 0.7) rgb(var(--boot-glow) / calc(0.45 + (var(--name-glow) - 0.45) * var(--p))));
 }
 
 /* The colour follows the flight frame by frame, so no fill transition. */
@@ -256,6 +257,76 @@ html[data-booting] {
 /* The sticky sidebar starts where it sticks, so the player's screen holds still while the board flies in. */
 .boot .sidebar {
   top: 120px;
+}
+
+/* ---------- phosphor carried into the page ---------- */
+
+/* At night the page keeps a little of the intro's glow on its lit pixels. */
+.boot {
+  --name-glow: 0;
+  --glow: 83 214 111;
+}
+
+:root[data-theme='night']:not([data-handheld='on']) .boot {
+  --name-glow: 0.16;
+}
+
+.boot .hero-name .name-words {
+  filter: drop-shadow(0 0 7px rgb(var(--glow) / var(--name-glow)));
+}
+
+:root[data-theme='night']:not([data-handheld='on']) .boot :is(.block-cursor, .led, .lp-led[data-on], .now-badge) {
+  filter: drop-shadow(0 0 5px rgb(var(--glow) / 0.6));
+}
+
+:root[data-theme='night']:not([data-handheld='on']) .boot .step-underline svg {
+  filter: drop-shadow(0 0 3px rgb(var(--glow) / 0.45));
+}
+
+/* ---------- the hero arrives around its name ---------- */
+
+/* The name lands first; its lines rise in after it, one by one, and the tagline types itself out. */
+.boot .hero > :is(.eyebrow-live, .hero-hint, .hero-role, .hero-tagline) {
+  opacity: 0;
+  translate: 0 10px;
+  transition:
+    opacity 0.6s var(--ease) var(--in-delay, 0ms),
+    translate 0.8s var(--ease) var(--in-delay, 0ms);
+}
+
+.boot .hero > .hero-hint {
+  --in-delay: 120ms;
+}
+
+.boot .hero > .hero-role {
+  --in-delay: 200ms;
+}
+
+.boot .hero > .hero-tagline {
+  --in-delay: 300ms;
+}
+
+:root[data-booted] .boot .hero > :is(.eyebrow-live, .hero-hint, .hero-role, .hero-tagline) {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* ---------- projects read like a track list: number, title, when ---------- */
+
+.boot .project-date {
+  margin-left: auto;
+  color: var(--muted);
+  font: 11.5px var(--font-pixel);
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.boot .project-card .project-arrow {
+  margin-left: 0;
+}
+
+.boot .project-card:hover .project-date {
+  color: var(--ink);
 }
 
 /* The flying title stands in for the hero's name until it lands. */

@@ -78,10 +78,26 @@ function Marker({ tone, href, onClick, children }) {
 
 function SectionHead({ index, label, children }) {
   return (
-    <header className="section-head">
+    <header className="section-head" data-reveal>
       <p className="eyebrow"><span>{String(index).padStart(2, '0')}</span> {label}</p>
       <h2>{children}</h2>
     </header>
+  )
+}
+
+// Types a line out a character at a time once `start` turns on; screen readers get it whole.
+function TypedLine({ text, start }) {
+  const [count, setCount] = useState(reducedMotion ? text.length : 0)
+  useEffect(() => {
+    if (!start || count >= text.length) return
+    const timer = setTimeout(() => setCount(value => value + 1), count === 0 ? 420 : 24)
+    return () => clearTimeout(timer)
+  }, [start, count, text])
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">{text.slice(0, count)}</span>
+    </>
   )
 }
 
@@ -120,6 +136,7 @@ export default function Boot() {
   const [theme, setTheme] = useState(() => (read('boot-theme', 'night') === 'paper' ? 'paper' : 'night'))
   const [handheld, setHandheld] = useState(() => read('boot-handheld', 'off') === 'on')
   const [docked, setDocked] = useState(false)
+  const [booted, setBooted] = useState(reducedMotion)
   const trackRef = useRef(null)
   const playerRef = useRef(null)
   const nameRef = useRef(null)
@@ -215,6 +232,16 @@ export default function Boot() {
     }
   }, [drawer])
 
+  // Each new section drops a glider into the player, so the sidebar answers the reading.
+  const firstSection = useRef(true)
+  useEffect(() => {
+    if (firstSection.current) {
+      firstSection.current = false
+      return
+    }
+    playerRef.current?.spark()
+  }, [active])
+
   useEffect(() => {
     const timer = setInterval(() => setTime(localTime()), 15000)
     return () => clearInterval(timer)
@@ -277,7 +304,10 @@ export default function Boot() {
 
       <a className="skip-link" href="#me">skip to content</a>
 
-      <BootScreen trackRef={trackRef} playerRef={playerRef} nameRef={nameRef} palette={palette} reducedMotion={reducedMotion} onDock={setDocked} />
+      <BootScreen trackRef={trackRef} playerRef={playerRef} nameRef={nameRef} palette={palette} reducedMotion={reducedMotion} onDock={(value) => {
+        setDocked(value)
+        if (value) setBooted(true)
+      }} />
 
       <div className="mobile-bar">
         <button
@@ -333,7 +363,7 @@ export default function Boot() {
                 Systems Design Engineering @UWaterloo
               </a>
             </p>
-            <p className="hero-tagline"><span className="caret" aria-hidden="true">&gt;</span> {profile.tagline.toLowerCase()}<span className="block-cursor" aria-hidden="true" /></p>
+            <p className="hero-tagline"><span className="caret" aria-hidden="true">&gt;</span> <TypedLine text={profile.tagline.toLowerCase()} start={booted} /><span className="block-cursor" aria-hidden="true" /></p>
 
             <div className="about">
               <SectionHead index={1} label="me">
@@ -378,10 +408,10 @@ export default function Boot() {
                     <span className="project-row">
                       <span className="project-index">{String(index + 1).padStart(2, '0')}</span>
                       <StepUnderline text={project.title} trigger="hover"><span className="project-title">{project.title}</span></StepUnderline>
+                      <time className="project-date">{projectDate(project.date)}</time>
                       <PixelIcon name="arrow" size={1.5} className="project-arrow" />
                     </span>
                     <span className="project-detail">{project.detail}</span>
-                    <span className="chip"><time>{projectDate(project.date)}</time></span>
                   </button>
                 </li>
               ))}
