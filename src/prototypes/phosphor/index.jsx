@@ -508,7 +508,7 @@ export default function Phosphor() {
       </main>
 
       <footer className="footer">
-        <span>© 2026 {profile.name}</span>
+        <span>{profile.name} · 2026</span>
         <span>rendered in B3/S23</span>
         <button type="button" className="footer-command" onClick={openPalette}>press <kbd>{shortcut}</kbd></button>
       </footer>
