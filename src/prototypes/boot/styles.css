@@ -1,0 +1,361 @@
+@import url('https://fonts.googleapis.com/css2?family=Doto:ROND,wght@0..100,100..900&display=swap');
+
+/* Boot layers phosphor's intro over cartridge's page, so this file only adds to ../cartridge/styles.css. */
+
+/* The life player's screen is the intro board's home, so it shares the board's phosphor look. */
+:root:not([data-handheld='on']) {
+  --screen-bg: #070a09;
+  --screen-on: #53d66f;
+  --screen-off: rgba(190, 255, 205, 0.05);
+}
+
+html[data-booting] {
+  overflow: hidden;
+}
+
+/* ---------- the intro board ---------- */
+
+.boot-screen {
+  --p: 0;
+  --boot-bg: radial-gradient(120% 90% at 50% 45%, #0a1410 0%, #070a09 55%, #050706 100%);
+  --boot-shade: #050807;
+  --boot-cell: #53d66f;
+  --boot-hover: #ffb547;
+  --boot-name: #f1fff4;
+  --boot-text: #95a29a;
+  --boot-dim: #5d6a63;
+  --boot-accent: #53d66f;
+  --boot-glow: 83 214 111;
+  --font-display: 'Doto', 'Departure Mono', monospace;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 45;
+  width: 100%;
+  height: 100lvh;
+  pointer-events: none;
+  transition: opacity 0.22s, visibility 0s;
+}
+
+/* Docked, the player has the cells; the board fades out over its own copy of them. */
+.boot-screen[data-docked] {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.22s, visibility 0s 0.22s;
+}
+
+/* Handheld mode turns the intro into the four-shade LCD. */
+:root[data-handheld='on'] .boot-screen {
+  --boot-bg: #9bbc0f;
+  --boot-shade: #9bbc0f;
+  --boot-cell: #0f380f;
+  --boot-hover: #306230;
+  --boot-name: #0f380f;
+  --boot-text: #306230;
+  --boot-dim: #306230;
+  --boot-accent: #0f380f;
+  --boot-glow: 15 56 15;
+}
+
+:root[data-handheld='on'][data-theme='night'] .boot-screen {
+  --boot-bg: #8bac0f;
+  --boot-shade: #8bac0f;
+}
+
+.boot-board {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--boot-bg);
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+/* Scanlines that belong to the screen, so they shrink with it. */
+.boot-board::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+
+:root[data-handheld='on'] .boot-board::after {
+  background: repeating-linear-gradient(to bottom, rgb(15 56 15 / 0.08) 0 1px, transparent 1px 3px);
+}
+
+.boot-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+}
+
+.boot-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    52% 40% at 50% 50%,
+    color-mix(in srgb, var(--boot-shade) 88%, transparent) 0%,
+    color-mix(in srgb, var(--boot-shade) 55%, transparent) 50%,
+    transparent 100%
+  );
+  opacity: calc(1 - var(--p) * 2.5);
+  transition: filter 1.2s var(--ease);
+}
+
+[data-phase='name'] .boot-scrim {
+  filter: opacity(0);
+}
+
+.boot-copy {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 22px;
+  padding: 0 24px;
+  text-align: center;
+  opacity: calc(1 - var(--p) * 2.6);
+  translate: 0 calc(var(--p) * -80px);
+  scale: calc(1 - var(--p) * 0.12);
+}
+
+.boot-kicker {
+  display: flex;
+  align-items: center;
+  color: var(--boot-accent);
+  font: 13px/1.3 var(--font-pixel);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: opacity 0.9s var(--ease) 0.5s, translate 1.1s var(--ease) 0.5s;
+}
+
+.boot-dot {
+  width: 7px;
+  height: 7px;
+  margin-right: 10px;
+  background: var(--boot-accent);
+  box-shadow: 0 0 10px rgb(var(--boot-glow) / 0.8);
+  animation: blink 1.1s steps(1) infinite;
+}
+
+.boot-name {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  color: var(--boot-name);
+  font-family: var(--font-display);
+  font-size: clamp(64px, 8.4vw, 150px);
+  font-weight: 800;
+  font-variation-settings: 'ROND' 100;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  text-shadow:
+    -0.022em 0 rgb(255 60 90 / 0.32),
+    0.022em 0 rgb(60 190 255 / 0.32),
+    0 0 0.3em rgb(var(--boot-glow) / 0.5);
+}
+
+:root[data-handheld='on'] .boot-name {
+  text-shadow: none;
+}
+
+.boot-name span {
+  display: inline-block;
+  white-space: pre;
+  transition: opacity 0.7s var(--ease), filter 0.9s var(--ease), translate 1s var(--ease);
+  transition-delay: calc(var(--i) * 45ms);
+}
+
+.boot-tagline {
+  max-width: 48ch;
+  color: var(--boot-text);
+  font: 14px/1.6 var(--font-pixel);
+  transition: opacity 0.9s var(--ease) 0.75s, translate 1.1s var(--ease) 0.75s;
+}
+
+[data-phase='name'] .boot-name span {
+  opacity: 0;
+  filter: blur(10px);
+  translate: 0 0.12em;
+}
+
+[data-phase='name'] :is(.boot-kicker, .boot-tagline) {
+  opacity: 0;
+  translate: 0 10px;
+}
+
+.boot-hint {
+  position: absolute;
+  /* The board is as tall as the largest viewport; keep the hint above a phone's toolbar. */
+  bottom: calc(28px + 100lvh - 100svh);
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  color: var(--boot-dim);
+  font: 12px/1 var(--font-pixel);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: calc(1 - var(--p) * 5);
+  transition: filter 1s var(--ease) 1s;
+}
+
+[data-phase='name'] .boot-hint {
+  filter: opacity(0);
+}
+
+.boot-hint-arrow {
+  color: var(--boot-accent);
+  animation: boot-nudge 1.6s var(--ease) infinite;
+}
+
+.boot-hint-extra {
+  padding-left: 12px;
+  border-left: 1px solid color-mix(in srgb, var(--boot-dim) 50%, transparent);
+}
+
+.on-touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .on-mouse {
+    display: none;
+  }
+
+  .on-touch {
+    display: inline;
+  }
+}
+
+@keyframes boot-nudge {
+  50% {
+    translate: 0 4px;
+  }
+}
+
+/* A glow around the board while it travels; the player's bezel takes over once it lands. */
+.boot-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-shadow:
+    inset 0 0 0 1px rgb(120 255 150 / calc(var(--p) * 0.3)),
+    0 30px 80px -30px rgb(var(--boot-glow) / calc(var(--p) * 0.45));
+  opacity: clamp(0, calc((1 - var(--p)) * 5), 1);
+}
+
+/* ---------- the page arrives as the board lands ---------- */
+
+/* The page waits until the board is nearly home, so the shrinking board never sits half over the text. */
+.boot {
+  --in-early: clamp(0, calc((var(--dock, 1) - 0.7) * 3.4), 1);
+  --in-late: clamp(0, calc((var(--dock, 1) - 0.8) * 5.1), 1);
+}
+
+/* One screen of scroll docks the board; it ends with the page's first section at its resting place. */
+.boot-track {
+  height: 100svh;
+}
+
+.boot main {
+  opacity: var(--in-early);
+}
+
+.boot :is(.sidebar, .controls, .mobile-bar) {
+  opacity: var(--in-late);
+}
+
+:root:not([data-docked]) .boot :is(.controls, .mobile-bar) {
+  pointer-events: none;
+}
+
+/* The sticky sidebar starts where it sticks, so the player's screen holds still while the board flies in. */
+.boot .sidebar {
+  top: 120px;
+}
+
+/* The name only draws itself in once the board has landed for the first time. */
+:root:not([data-booted]) .boot .hero-name .glyph .px.is-on {
+  transform: scaleX(0);
+}
+
+/* ---------- phones: the sidebar is a drawer, so the player sits at the top of the page ---------- */
+
+@media (max-width: 959px) {
+  .boot .life-player.is-inline {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'head head'
+      'screen ticker'
+      'screen controls'
+      'screen gen';
+    align-items: center;
+    column-gap: 16px;
+    width: min(100%, 380px);
+    margin-bottom: 40px;
+  }
+
+  .boot .is-inline .lp-head {
+    grid-area: head;
+  }
+
+  .boot .is-inline .lp-screen {
+    grid-area: screen;
+  }
+
+  .boot .is-inline .lp-ticker {
+    grid-area: ticker;
+    margin: 0;
+  }
+
+  .boot .is-inline .lp-controls {
+    grid-area: controls;
+    justify-content: flex-start;
+    margin: 0;
+  }
+
+  .boot .is-inline .lp-gen {
+    grid-area: gen;
+    margin: 0;
+  }
+
+  .boot-hint-extra {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .boot-kicker {
+    max-width: 30ch;
+    justify-content: center;
+    flex-wrap: wrap;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .boot-name {
+    max-width: 6ch;
+    font-size: 19vw;
+  }
+}
+
+/* ---------- reduced motion: no intro, the board starts docked ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-track {
+    height: 0;
+  }
+
+  .boot-name span,
+  .boot-kicker,
+  .boot-tagline {
+    transition: none;
+  }
+}

@@ -12,7 +12,8 @@
     "proto:cartridge": "VITE_PROTO=cartridge vite --port 5202 --strictPort",
     "proto:phosphor": "VITE_PROTO=phosphor vite --port 5203 --strictPort",
     "proto:broadsheet": "VITE_PROTO=broadsheet vite --port 5204 --strictPort",
-    "protos": "npm run proto:split & npm run proto:cartridge & npm run proto:phosphor & npm run proto:broadsheet & wait"
+    "proto:boot": "VITE_PROTO=boot vite --port 5205 --strictPort",
+    "protos": "npm run proto:split & npm run proto:cartridge & npm run proto:phosphor & npm run proto:broadsheet & npm run proto:boot & wait"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",
