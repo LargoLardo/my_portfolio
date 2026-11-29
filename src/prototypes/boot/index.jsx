@@ -19,8 +19,8 @@ import LifePlayer from './LifePlayer.jsx'
 
 const sections = ['me', 'experience', 'projects', 'education']
 const NARROW = '(max-width: 959px)'
-// Page colours for each look, used to flood the screen during a theme change.
-const backgrounds = { paper: '#f3f0e7', night: '#0e1110', 'handheld-paper': '#9bbc0f', 'handheld-night': '#0f380f' }
+// Page colours for each theme, used to flood the screen during a theme change.
+const backgrounds = { paper: '#f3f0e7', night: '#0e1110' }
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 const months = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
 
@@ -134,7 +134,6 @@ history.scrollRestoration = 'manual'
 
 export default function Boot() {
   const [theme, setTheme] = useState(() => (read('boot-theme', 'night') === 'paper' ? 'paper' : 'night'))
-  const [handheld, setHandheld] = useState(() => read('boot-handheld', 'off') === 'on')
   const [docked, setDocked] = useState(false)
   const [booted, setBooted] = useState(reducedMotion)
   const trackRef = useRef(null)
@@ -146,41 +145,17 @@ export default function Boot() {
   const [openRole, setOpenRole] = useState(0)
   const [dialog, setDialog] = useState({ index: 0, open: false })
   const [time, setTime] = useState(localTime)
-  const palette = `${handheld ? 'handheld-' : ''}${theme}`
 
-  // The look lives on <html> so the page background, scrollbar, and dialog backdrop all follow it.
+  // The theme lives on <html> so the page background, scrollbar, and dialog backdrop all follow it.
   useLayoutEffect(() => {
-    const root = document.documentElement
-    root.dataset.theme = theme
-    if (handheld) root.dataset.handheld = 'on'
-    else delete root.dataset.handheld
+    document.documentElement.dataset.theme = theme
     store('boot-theme', theme)
-    store('boot-handheld', handheld ? 'on' : 'off')
-  }, [theme, handheld])
+  }, [theme])
 
-  const changeLook = (next, origin) => {
-    const key = `${next.handheld ? 'handheld-' : ''}${next.theme}`
-    pixelWipe({
-      ...origin,
-      color: backgrounds[key],
-      onCovered: () => flushSync(() => {
-        setTheme(next.theme)
-        setHandheld(next.handheld)
-      }),
-    })
+  const toggleTheme = (event) => {
+    const next = theme === 'paper' ? 'night' : 'paper'
+    pixelWipe({ ...centre(event.currentTarget), color: backgrounds[next], onCovered: () => flushSync(() => setTheme(next)) })
   }
-  const toggleTheme = (event) => changeLook({ theme: theme === 'paper' ? 'night' : 'paper', handheld }, centre(event.currentTarget))
-  const toggleHandheld = (origin) => changeLook({ theme, handheld: !handheld }, origin)
-
-  useEffect(() => {
-    const onKey = (event) => {
-      if (!event.shiftKey || event.metaKey || event.ctrlKey || event.altKey || event.key !== 'G') return
-      if (event.target.closest?.('input, textarea, [contenteditable]')) return
-      toggleHandheld(centre(document.getElementById('handheld-toggle')))
-    }
-    addEventListener('keydown', onKey)
-    return () => removeEventListener('keydown', onKey)
-  })
 
   // Scroll spy: the active section is the last one whose top has passed 35% of the viewport.
   useEffect(() => {
@@ -268,7 +243,7 @@ export default function Boot() {
   const openProject = (title) => setDialog({ index: projects.findIndex(project => project.title === title), open: true })
   const stepProject = (direction) => setDialog(({ index }) => ({ index: (index + direction + projects.length) % projects.length, open: true }))
   const [shopify, ontario] = experience
-  const player = <LifePlayer ref={playerRef} palette={palette} live={docked} className={narrow ? 'is-inline' : ''} />
+  const player = <LifePlayer ref={playerRef} palette={theme} live={docked} className={narrow ? 'is-inline' : ''} />
 
   const bullets = [
     { tone: 'green', body: <>now a software engineer at <Marker tone="green" href="https://www.shopify.com">Shopify</Marker>, building rails + sql tools for merchant verification and onboarding safeguards</> },
@@ -282,29 +257,9 @@ export default function Boot() {
 
   return (
     <div className="cartridge boot">
-      <svg className="filters" aria-hidden="true" focusable="false">
-        {/* Handheld mode: greyscale, a touch of noise for dithering, then quantise to the four-shade palette. */}
-        <filter id="dmg" colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%">
-          <feColorMatrix in="SourceGraphic" type="saturate" values="0" />
-          <feComponentTransfer result="grey">
-            <feFuncR type="gamma" exponent="0.55" />
-            <feFuncG type="gamma" exponent="0.55" />
-            <feFuncB type="gamma" exponent="0.55" />
-          </feComponentTransfer>
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="3" result="noise" />
-          <feColorMatrix in="noise" type="saturate" values="0" result="greyNoise" />
-          <feComposite in="grey" in2="greyNoise" operator="arithmetic" k1="0" k2="1.08" k3="0.28" k4="-0.17" />
-          <feComponentTransfer>
-            <feFuncR type="discrete" tableValues="0.059 0.188 0.545 0.608" />
-            <feFuncG type="discrete" tableValues="0.220 0.384 0.675 0.737" />
-            <feFuncB type="discrete" tableValues="0.059 0.188 0.059 0.059" />
-          </feComponentTransfer>
-        </filter>
-      </svg>
-
       <a className="skip-link" href="#me">skip to content</a>
 
-      <BootScreen trackRef={trackRef} playerRef={playerRef} nameRef={nameRef} palette={palette} reducedMotion={reducedMotion} onDock={(value) => {
+      <BootScreen trackRef={trackRef} playerRef={playerRef} nameRef={nameRef} reducedMotion={reducedMotion} onDock={(value) => {
         setDocked(value)
         if (value) setBooted(true)
       }} />
@@ -323,7 +278,7 @@ export default function Boot() {
         </button>
       </div>
 
-      <Controls theme={theme} handheld={handheld} onTheme={toggleTheme} onHandheld={event => toggleHandheld(centre(event.currentTarget))} />
+      <Controls theme={theme} onTheme={toggleTheme} />
 
       <div className="shell">
         <aside id="sidebar" className="sidebar" data-open={drawer || undefined} inert={narrow && !drawer}>
@@ -339,10 +294,6 @@ export default function Boot() {
             <span className="nav-cursor" aria-hidden="true"><PixelIcon name="cursor" size={2} /></span>
           </nav>
           {!narrow && player}
-          <p className="sidebar-hint">
-            <kbd>⇧ shift + G</kbd>
-            <span>for handheld mode</span>
-          </p>
         </aside>
         <button type="button" className="drawer-backdrop" data-open={drawer || undefined} tabIndex={-1} aria-hidden="true" onClick={() => setDrawer(false)} />
 
@@ -355,7 +306,6 @@ export default function Boot() {
               {profile.location.toLowerCase()} · <time>{time}</time>
             </p>
             <div id="hero-name" ref={nameRef}><NameCells /></div>
-            <p className="hero-hint" aria-hidden="true" />
             <p className="hero-role">
               studying{' '}
               <a className="marker marker-yellow marker-crest" href={profile.program} target="_blank" rel="noreferrer">
@@ -463,7 +413,7 @@ export default function Boot() {
 
       <footer className="footer">
         <div className="footer-inner">
-          <Wordmark palette={palette} />
+          <Wordmark palette={theme} />
           <div className="footer-bar">
             <p><span className="copyright">©</span> 2026 logan zhao</p>
             <p className="colophon">set in Geist &amp; Departure Mono · built with React + Vite · rule B3/S23</p>

@@ -4,8 +4,8 @@ import PixelIcon from './PixelIcon.jsx'
 
 const socialIcons = { Email: 'mail', GitHub: 'github', LinkedIn: 'linkedin' }
 
-// Top-right cluster: a socials pill that unfolds into icons, the theme and handheld
-// toggles, and a pixel Saturn that leaves for the immersive page.
+// Top-right cluster: a socials pill that unfolds into icons, the theme toggle, the handheld
+// toggle (when the page has one), and a pixel Saturn that leaves for the immersive page.
 export default function Controls({ theme, handheld, onTheme, onHandheld }) {
   const [open, setOpen] = useState(false)
   const socialRef = useRef(null)
@@ -65,18 +65,20 @@ export default function Controls({ theme, handheld, onTheme, onHandheld }) {
         <PixelIcon name={theme === 'paper' ? 'moon' : 'sun'} size={1.75} />
       </button>
 
-      <button
-        type="button"
-        id="handheld-toggle"
-        className="ctl ctl-handheld"
-        onClick={onHandheld}
-        aria-pressed={handheld}
-        aria-label="Handheld mode"
-        aria-keyshortcuts="Shift+G"
-      >
-        <PixelIcon name="handheld" size={1.75} />
-        <span className="ctl-tip" aria-hidden="true"><kbd>⇧ shift + G</kbd></span>
-      </button>
+      {onHandheld && (
+        <button
+          type="button"
+          id="handheld-toggle"
+          className="ctl ctl-handheld"
+          onClick={onHandheld}
+          aria-pressed={handheld}
+          aria-label="Handheld mode"
+          aria-keyshortcuts="Shift+G"
+        >
+          <PixelIcon name="handheld" size={1.75} />
+          <span className="ctl-tip" aria-hidden="true"><kbd>⇧ shift + G</kbd></span>
+        </button>
+      )}
 
       <a className="ctl ctl-saturn" href={profile.space} aria-label="Enter orbit: the immersive space portfolio">
         <PixelIcon name="saturn" size={1.75} />

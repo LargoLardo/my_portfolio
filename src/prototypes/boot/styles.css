@@ -1,7 +1,9 @@
+@import url('https://fonts.googleapis.com/css2?family=Doto:ROND,wght@0..100,100..900&display=swap');
+
 /* Boot layers phosphor's intro over cartridge's page, so this file only adds to ../cartridge/styles.css. */
 
 /* The life player's screen is the intro board's home, so it shares the board's phosphor look. */
-:root:not([data-handheld='on']) {
+:root[data-theme] {
   --screen-bg: #070a09;
   --screen-on: #53d66f;
   --screen-off: rgba(190, 255, 205, 0.05);
@@ -16,16 +18,14 @@ html[data-booting] {
 .boot-screen {
   --p: 0;
   --boot-bg: radial-gradient(120% 90% at 50% 45%, #0a1410 0%, #070a09 55%, #050706 100%);
-  --boot-shade: #050807;
   --boot-cell: #53d66f;
   --boot-hover: #ffb547;
-  --boot-plate: rgb(3 5 4 / 0.94);
   --boot-name: #f1fff4;
-  --boot-ghost: rgb(190 255 205 / 0.07);
   --boot-text: #95a29a;
   --boot-dim: #5d6a63;
   --boot-accent: #53d66f;
   --boot-glow: 83 214 111;
+  --font-display: 'Doto', 'Departure Mono', monospace;
   position: fixed;
   top: 0;
   left: 0;
@@ -33,35 +33,26 @@ html[data-booting] {
   width: 100%;
   height: 100lvh;
   pointer-events: none;
-  transition: opacity 0.22s, visibility 0s;
 }
 
-/* Docked, the player has the cells; the board fades out over its own copy of them. */
+/* Docked, the player has the cells, so the board fades out over its own copy of them. The title
+   lingers a beat longer while the hero's cells wave in underneath it. */
 .boot-screen[data-docked] {
-  opacity: 0;
   visibility: hidden;
-  transition: opacity 0.22s, visibility 0s 0.22s;
+  transition: visibility 0s 0.6s;
 }
 
-/* Handheld mode turns the intro into the four-shade LCD. */
-:root[data-handheld='on'] .boot-screen {
-  --boot-bg: #9bbc0f;
-  --boot-shade: #9bbc0f;
-  --boot-cell: #0f380f;
-  --boot-hover: #306230;
-  --boot-plate: #9bbc0f;
-  --boot-name: #0f380f;
-  --boot-ghost: rgb(15 56 15 / 0.08);
-  --boot-text: #306230;
-  --boot-dim: #306230;
-  --boot-accent: #0f380f;
-  --boot-glow: 15 56 15;
+.boot-board,
+.boot-title {
+  transition: opacity 0.22s;
 }
 
-:root[data-handheld='on'][data-theme='night'] .boot-screen {
-  --boot-bg: #8bac0f;
-  --boot-shade: #8bac0f;
-  --boot-plate: #8bac0f;
+.boot-screen[data-docked] :is(.boot-board, .boot-title) {
+  opacity: 0;
+}
+
+.boot-screen[data-docked] .boot-title {
+  transition: opacity 0.4s var(--ease) 0.12s;
 }
 
 .boot-board {
@@ -82,10 +73,6 @@ html[data-booting] {
   pointer-events: none;
 }
 
-:root[data-handheld='on'] .boot-board::after {
-  background: repeating-linear-gradient(to bottom, rgb(15 56 15 / 0.08) 0 1px, transparent 1px 3px);
-}
-
 .boot-canvas {
   position: absolute;
   top: 0;
@@ -94,62 +81,73 @@ html[data-booting] {
   transform-origin: 0 0;
 }
 
-/* The title card: the page's pixel name on a dark plate, so it reads over the busy board. As the
-   board docks it flies onto the hero's name, the plate dissolving and the cells taking the page's ink. */
+/* The title: the name in Doto over the board, held off the busy cells by a black glow that hugs the
+   letters rather than a panel. As the board docks, each word flies onto its half of the hero's pixel
+   name; the glow lifts off and the letters take the page's ink, then hand over to the hero's cells. */
 .boot-title {
-  --cell: min(12px, calc((100vw - 160px) / 61));
+  --halo: clamp(0, calc(1 - var(--p) * 2.4), 1);
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   display: grid;
+  place-content: center;
   justify-items: center;
-  gap: calc(var(--cell) * 2.2);
-  padding: calc(var(--cell) * 2.6) calc(var(--cell) * 3) calc(var(--cell) * 2.2);
+  gap: 26px;
+  padding: 0 24px 3vh;
+  text-align: center;
   isolation: isolate;
+}
+
+/* A soft dark pool under the whole title, so the board settles down behind it. */
+.boot-title::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: min(1180px, 100vw);
+  height: min(520px, 70vh);
+  translate: -50% -54%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.7), rgb(0 0 0 / 0.42) 55%, transparent);
+  opacity: var(--halo);
+}
+
+.boot-name {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.32em;
+  color: color-mix(in srgb, var(--ink) calc(var(--p) * 100%), var(--boot-name));
+  font-family: var(--font-display);
+  font-size: clamp(64px, 8.4vw, 150px);
+  font-weight: 900;
+  font-variation-settings: 'ROND' 100;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  /* A tight phosphor bloom over a deep black glow that fills in between the dots. */
+  text-shadow:
+    0 0 0.1em rgb(var(--boot-glow) / calc(0.4 * var(--halo))),
+    0 0 0.05em rgb(0 0 0 / var(--halo)),
+    0 0 0.16em rgb(0 0 0 / calc(0.95 * var(--halo))),
+    0 0 0.4em rgb(0 0 0 / calc(0.85 * var(--halo))),
+    0 0 0.9em rgb(0 0 0 / calc(0.6 * var(--halo)));
+}
+
+.boot-word {
+  display: inline-flex;
+  transform-origin: 0 0;
   will-change: transform;
 }
 
-/* The plates' corners are notched a step deep, like a pixel-art panel. */
-.boot-title::before,
-.boot-hint {
-  clip-path: polygon(
-    var(--n) 0, calc(100% - var(--n)) 0, calc(100% - var(--n)) var(--n), 100% var(--n),
-    100% calc(100% - var(--n)), calc(100% - var(--n)) calc(100% - var(--n)), calc(100% - var(--n)) 100%,
-    var(--n) 100%, var(--n) calc(100% - var(--n)), 0 calc(100% - var(--n)), 0 var(--n), var(--n) var(--n)
-  );
+.boot-word > span {
+  display: inline-block;
+  transition: opacity 0.7s var(--ease), filter 0.9s var(--ease), translate 1s var(--ease);
+  transition-delay: calc(var(--i) * 45ms);
 }
 
-.boot-title::before {
-  --n: var(--cell);
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--boot-plate);
-  /* Gone before the title leaves the shrinking board, so it never hangs over the page as a grey slab. */
-  opacity: clamp(0, calc(1 - var(--p) * 2.8), 1);
-}
-
-.boot-title .name-words {
-  /* The glow eases down to the hero's own, so the hand-off matches. */
-  filter: drop-shadow(0 0 calc(var(--cell) * 0.7) rgb(var(--boot-glow) / calc(0.45 + (var(--name-glow) - 0.45) * var(--p))));
-}
-
-/* The colour follows the flight frame by frame, so no fill transition. */
-.boot-title .glyph .px {
-  transition: transform 0.34s var(--spring) var(--d);
-}
-
-.boot-title .glyph:not(.is-cursor) .px {
-  fill: color-mix(in srgb, var(--ink) calc(var(--p) * 100%), var(--boot-name));
-}
-
-.boot-title .glyph .ghost {
-  fill: color-mix(in srgb, var(--cell-ghost) calc(var(--p) * 100%), var(--boot-ghost));
-}
-
-:root[data-handheld='on'] .boot-title .name-words {
-  filter: none;
+.boot-title:not(.is-drawn) .boot-word > span {
+  opacity: 0;
+  filter: blur(10px);
+  translate: 0 0.12em;
 }
 
 .boot-tagline {
@@ -157,7 +155,9 @@ html[data-booting] {
   color: var(--boot-text);
   font: 14px/1.6 var(--font-pixel);
   text-align: center;
+  text-shadow: 0 0 6px rgb(0 0 0 / 0.95), 0 0 16px rgb(0 0 0 / 0.8);
   opacity: clamp(0, calc(1 - var(--p) * 3), 1);
+  translate: 0 calc(var(--p) * -40px);
   transition: filter 0.9s var(--ease) 0.2s;
 }
 
@@ -178,11 +178,9 @@ html[data-booting] {
   align-items: center;
   gap: 10px;
   width: max-content;
-  --n: 3px;
-  padding: 9px 14px;
-  background: var(--boot-plate);
   translate: -50% 0;
   color: var(--boot-text);
+  text-shadow: 0 0 6px rgb(0 0 0 / 0.95), 0 0 16px rgb(0 0 0 / 0.85);
   font: 12px/1 var(--font-pixel);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -273,7 +271,7 @@ html[data-booting] {
   --glow: 83 214 111;
 }
 
-:root[data-theme='night']:not([data-handheld='on']) .boot {
+:root[data-theme='night'] .boot {
   --name-glow: 0.16;
 }
 
@@ -281,18 +279,18 @@ html[data-booting] {
   filter: drop-shadow(0 0 7px rgb(var(--glow) / var(--name-glow)));
 }
 
-:root[data-theme='night']:not([data-handheld='on']) .boot :is(.block-cursor, .led, .lp-led[data-on], .now-badge) {
+:root[data-theme='night'] .boot :is(.block-cursor, .led, .lp-led[data-on], .now-badge) {
   filter: drop-shadow(0 0 5px rgb(var(--glow) / 0.6));
 }
 
-:root[data-theme='night']:not([data-handheld='on']) .boot .step-underline svg {
+:root[data-theme='night'] .boot .step-underline svg {
   filter: drop-shadow(0 0 3px rgb(var(--glow) / 0.45));
 }
 
 /* ---------- the hero arrives around its name ---------- */
 
 /* The name lands first; its lines rise in after it, one by one, and the tagline types itself out. */
-.boot .hero > :is(.eyebrow-live, .hero-hint, .hero-role, .hero-tagline) {
+.boot .hero > :is(.eyebrow-live, .hero-role, .hero-tagline) {
   opacity: 0;
   translate: 0 10px;
   transition:
@@ -300,19 +298,15 @@ html[data-booting] {
     translate 0.8s var(--ease) var(--in-delay, 0ms);
 }
 
-.boot .hero > .hero-hint {
-  --in-delay: 120ms;
-}
-
 .boot .hero > .hero-role {
-  --in-delay: 200ms;
+  --in-delay: 140ms;
 }
 
 .boot .hero > .hero-tagline {
-  --in-delay: 300ms;
+  --in-delay: 260ms;
 }
 
-:root[data-booted] .boot .hero > :is(.eyebrow-live, .hero-hint, .hero-role, .hero-tagline) {
+:root[data-booted] .boot .hero > :is(.eyebrow-live, .hero-role, .hero-tagline) {
   opacity: 1;
   translate: 0 0;
 }
@@ -335,9 +329,19 @@ html[data-booting] {
   color: var(--ink);
 }
 
-/* The flying title stands in for the hero's name until it lands. */
-:root:not([data-docked]) .boot .hero-name {
-  visibility: hidden;
+/* The name is only its lit cells: no unlit grid behind the letters (the footer's wordmark either). */
+.boot .hero-name .ghost {
+  display: none;
+}
+
+.boot .footer {
+  --footer-ghost: transparent;
+}
+
+/* The flying title stands in for the hero's name; its cells fold away until the board docks (when the
+   title is exactly over them), then flip in underneath it in the name's own left-to-right wave. */
+:root:not([data-docked]) .boot .hero-name .px.is-on {
+  transform: scaleX(0);
 }
 
 /* ---------- fewer rules: spacing does the grouping ---------- */
@@ -362,8 +366,8 @@ html[data-booting] {
     border-bottom-color: transparent;
   }
 
-  .boot-title {
-    --cell: min(12px, calc((100vw - 72px) / 29));
+  .boot-name {
+    font-size: 19vw;
   }
 
   .boot .life-player.is-inline {
@@ -416,6 +420,7 @@ html[data-booting] {
     height: 0;
   }
 
+  .boot-word > span,
   .boot-tagline {
     transition: none;
   }

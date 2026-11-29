@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { profile } from '../../content.js'
-import { glyphs } from '../cartridge/pixels.js'
 import { randomCells, step } from '../phosphor/lifeRules.js'
 import { SIZE } from './LifePlayer.jsx'
 
@@ -13,27 +12,8 @@ const smoothstep = t => t * t * (3 - 2 * t)
 // Gliders heading each diagonal, as [x, y] offsets.
 const GLIDER = [[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]]
 
-// The title is the page's own pixel name (same glyphs, same layout as cartridge's NameCells), so it
-// can fly down into the hero and hand over to it without a seam.
-const WORDS = ['LOGAN', 'ZHAO_']
-const noise = (seed) => {
-  const hash = Math.sin(seed * 127.1 + 311.7) * 43758.5453
-  return hash - Math.floor(hash)
-}
-
-function TitleGlyph({ letter, slot }) {
-  const rects = []
-  for (let y = 0; y < 7; y += 1) {
-    for (let x = 0; x < 5; x += 1) {
-      const delay = (slot * 6 + x) * 9 + noise(slot * 97 + y * 7 + x) * 110
-      rects.push(<rect key={`g${x}${y}`} className="ghost" x={x + 0.07} y={y + 0.07} width="0.86" height="0.86" />)
-      if (glyphs[letter][y][x] === '#') {
-        rects.push(<rect key={`p${x}${y}`} className="px is-on" x={x + 0.07} y={y + 0.07} width="0.86" height="0.86" style={{ '--d': `${Math.round(delay)}ms` }} />)
-      }
-    }
-  }
-  return <svg className={letter === '_' ? 'glyph is-cursor' : 'glyph'} viewBox="0 0 5 7" shapeRendering="crispEdges">{rects}</svg>
-}
+// The title, set in Doto, one span per word so each word can fly onto its half of the hero's pixel name.
+const WORDS = profile.name.toUpperCase().split(' ')
 
 // Copy the player-sized window in the middle of the board out of it, or back into it.
 function readWindow(board) {
@@ -67,7 +47,7 @@ function writeWindow(board, { cells, levels, generation }) {
  * land exactly on the player's cells, then the board hands them over and hides. Scrolling back up
  * takes the player's cells back, so whatever was playing carries on across the full screen.
  */
-export default function BootScreen({ trackRef, playerRef, nameRef, palette, reducedMotion, onDock }) {
+export default function BootScreen({ trackRef, playerRef, nameRef, reducedMotion, onDock }) {
   const rootRef = useRef(null)
   const screenRef = useRef(null)
   const canvasRef = useRef(null)
@@ -95,8 +75,7 @@ export default function BootScreen({ trackRef, playerRef, nameRef, palette, redu
     const screen = screenRef.current
     const canvas = canvasRef.current
     const frameElement = frameRef.current
-    const title = titleRef.current
-    const titleWords = title.querySelector('.name-words')
+    const words = [...titleRef.current.querySelectorAll('.boot-word')]
     const context = canvas.getContext('2d')
     let animation = 0
     let last = 0
@@ -197,23 +176,23 @@ export default function BootScreen({ trackRef, playerRef, nameRef, palette, redu
       const windowY = (board.top + SIZE / 2) * cellSize
       const tx = lerp(windowX, slot.left + slot.width / 2, eased) - windowX * scale
       const ty = lerp(windowY, slot.top + slot.height / 2, eased) - windowY * scale
-      // The title flies from the middle of the screen onto the hero's name, shrinking to its cells.
-      // Its resting size is measured untransformed (offset sizes ignore transforms).
-      const titleBox = {
-        width: title.offsetWidth,
-        height: title.offsetHeight,
-        wordsLeft: titleWords.offsetLeft,
-        wordsTop: titleWords.offsetTop,
-        wordsWidth: titleWords.offsetWidth,
-      }
-      const heroElement = nameRef.current?.querySelector('.name-words')
-      const heroWords = heroElement && resting(heroElement, true)
-      const startX = (width - titleBox.width) / 2 + titleBox.wordsLeft
-      const startY = (innerHeight - titleBox.height) / 2 - innerHeight * 0.03 + titleBox.wordsTop
-      const wordsX = heroWords ? lerp(startX, heroWords.left, eased) : startX
-      const wordsY = heroWords ? lerp(startY, heroWords.top, eased) : startY
-      const titleScale = heroWords ? lerp(1, heroWords.width / titleBox.wordsWidth, eased) : 1
-      const key = `${rect.left.toFixed(1)},${rect.top.toFixed(1)},${rect.width.toFixed(1)},${rect.height.toFixed(1)},${tx.toFixed(1)},${ty.toFixed(1)},${wordsX.toFixed(1)},${wordsY.toFixed(1)}`
+      // Each title word flies from the middle of the screen onto its word of the hero's pixel name,
+      // shrinking to the width of its letters (not the cursor) and meeting it on its centre line.
+      // Resting spots are untransformed offsets; .boot-title spans the viewport from its top-left.
+      const heroWords = nameRef.current?.querySelectorAll('.name-word') ?? []
+      const wordMoves = words.map((word, index) => {
+        const start = { left: word.offsetLeft, top: word.offsetTop, width: word.offsetWidth, height: word.offsetHeight }
+        const letters = heroWords[index]?.querySelectorAll('.glyph:not(.is-cursor)')
+        if (!letters?.length) return ''
+        const first = resting(letters[0], true)
+        const last = letters[letters.length - 1].getBoundingClientRect()
+        const wordScale = lerp(1, (last.right - first.left) / start.width, eased)
+        const centre = lerp(start.top + start.height / 2, first.top + first.height / 2, eased)
+        const x = lerp(start.left, first.left, eased) - start.left
+        const y = centre - (start.height * wordScale) / 2 - start.top
+        return `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${wordScale.toFixed(4)})`
+      })
+      const key = `${rect.left.toFixed(1)},${rect.top.toFixed(1)},${rect.width.toFixed(1)},${rect.height.toFixed(1)},${tx.toFixed(1)},${ty.toFixed(1)},${wordMoves.join()}`
       if (key !== previousLayout) {
         previousLayout = key
         const radius = lerp(0, 3, eased)
@@ -224,8 +203,7 @@ export default function BootScreen({ trackRef, playerRef, nameRef, palette, redu
         frameElement.style.width = `${rect.width}px`
         frameElement.style.height = `${rect.height}px`
         frameElement.style.borderRadius = `${radius}px`
-        title.style.transformOrigin = `${titleBox.wordsLeft}px ${titleBox.wordsTop}px`
-        title.style.transform = `translate(${wordsX - titleBox.wordsLeft}px, ${wordsY - titleBox.wordsTop}px) scale(${titleScale})`
+        words.forEach((word, index) => { word.style.transform = wordMoves[index] })
         overlay.style.setProperty('--p', eased.toFixed(4))
         // The page around the board reads this to fade in as it lands.
         root.style.setProperty('--dock', eased.toFixed(4))
@@ -302,14 +280,14 @@ export default function BootScreen({ trackRef, playerRef, nameRef, palette, redu
     }
   }, [reducedMotion, trackRef, playerRef, nameRef])
 
-  // The cell colours follow the look (the handheld palette turns the intro into an LCD).
+  // The cell colours live in CSS with the rest of the intro's palette.
   useEffect(() => {
     const style = getComputedStyle(rootRef.current)
     coloursRef.current = { cell: style.getPropertyValue('--boot-cell').trim(), hover: style.getPropertyValue('--boot-hover').trim() }
     if (boardRef.current) boardRef.current.dirty = true
-  }, [palette])
+  }, [])
 
-  // Opening: the title's cells draw themselves in on a dark screen, then life spreads outward from it.
+  // Opening: the title's letters resolve on a dark screen, then life spreads outward from it.
   useEffect(() => {
     document.documentElement.toggleAttribute('data-booting', phase === 'name')
     if (phase === 'done') return
@@ -421,14 +399,14 @@ export default function BootScreen({ trackRef, playerRef, nameRef, palette, redu
       >
         <canvas ref={canvasRef} className="boot-canvas" role="img" aria-label="Conway's Game of Life. Click the board to launch gliders, or drag to draw cells." />
       </div>
-      <div className="boot-title" ref={titleRef} aria-hidden="true">
-        <span className={`name-words${drawn ? ' is-ready' : ''}`}>
+      <div className={`boot-title${drawn ? ' is-drawn' : ''}`} ref={titleRef} aria-hidden="true">
+        <p className="boot-name">
           {WORDS.map((word, line) => (
-            <span className="name-word" key={word}>
-              {[...word].map((letter, index) => <TitleGlyph key={index} letter={letter} slot={line * 5 + index} />)}
+            <span className="boot-word" key={word}>
+              {[...word].map((letter, index) => <span key={index} style={{ '--i': line * 5 + index }}>{letter}</span>)}
             </span>
           ))}
-        </span>
+        </p>
         <p className="boot-tagline"><span className="caret">&gt;</span> {profile.tagline.toLowerCase()}</p>
       </div>
       <p className="boot-hint" aria-hidden="true">
