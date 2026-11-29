@@ -502,6 +502,19 @@ kbd {
   gap: 8px;
 }
 
+/* Below ~1460px the fixed controls reach over the reading column, so text fades out beneath them on scroll. */
+@media (min-width: 960px) {
+  .cartridge::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 39;
+    height: 92px;
+    background: linear-gradient(var(--bg) 62%, color-mix(in srgb, var(--bg) 0%, transparent));
+    pointer-events: none;
+  }
+}
+
 .ctl {
   position: relative;
   display: grid;
