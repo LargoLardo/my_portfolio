@@ -81,7 +81,7 @@ export default function Controls({ theme, handheld, onTheme, onHandheld }) {
       )}
 
       <a className="ctl ctl-saturn" href={profile.space} aria-label="Enter orbit: the immersive space portfolio">
-        <PixelIcon name="saturn" size={1.75} />
+        <PixelIcon name="saturn" size={1.5} />
         <span className="ctl-tip" aria-hidden="true">enter orbit</span>
       </a>
     </div>

@@ -40,11 +40,11 @@
   --screen-off: rgba(255, 255, 255, 0.06);
   --led: #e5484d;
   --planet: #d9a54f;
-  --ring: #7d6237;
+  --ring: #5a4426;
   --orbit-bg: #16140f;
   --orbit-ink: #f3f0e7;
   --orbit-planet: #f0c36a;
-  --orbit-ring: #b8925a;
+  --orbit-ring: #f3e6c8;
   --footer-bg: #16140f;
   --footer-ink: #f3f0e7;
   --footer-life: #5fd67a;
@@ -89,7 +89,7 @@
   --screen-on: #5fd67a;
   --screen-off: rgba(255, 255, 255, 0.045);
   --planet: #f0c36a;
-  --ring: #b8925a;
+  --ring: #f3e6c8;
   --orbit-bg: #171c19;
   --orbit-ink: #f1efe8;
   --footer-bg: #080a09;

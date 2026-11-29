@@ -136,18 +136,18 @@ export const icons = {
     '#########',
     '.#######.',
   ],
-  // A tilted ring: the far side hides behind the planet, the near side crosses in front of it with a
-  // pixel of space above, and a darker cloud band (b) runs across the top.
+  // A tilted ring around the planet: the far side hides behind it, the near side crosses in front
+  // with a pixel of shadow above.
   saturn: [
-    '.......pppp...rrr.',
-    '.....ppppppppr...r',
-    '....pppppppppp..rr',
-    '....bbbbbbbbb..r..',
-    '...rpppppppp.rr...',
-    '..r.pppppp..rp....',
-    'rr..pp....rrpp....',
-    'r.....rrrrppp.....',
-    '.rrrrr.pppp.......',
+    '........ppp........',
+    '......ppppppprrrrr.',
+    '.....rppppppp.....r',
+    '..rrrppppppppp....r',
+    '.r...ppppppppp...r.',
+    'r....ppppp....rrr..',
+    'r.........rrrr.....',
+    '.rrrrrrrrrppp......',
+    '........ppp........',
   ],
   play: ['#....', '##...', '###..', '####.', '###..', '##...', '#....'],
   pause: ['##.##', '##.##', '##.##', '##.##', '##.##', '##.##', '##.##'],
