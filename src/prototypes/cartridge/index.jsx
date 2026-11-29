@@ -385,7 +385,7 @@ export default function Cartridge() {
               {links.map(link => (
                 <li key={link.label}>
                   <a href={link.href} target={link.href.startsWith('mailto:') ? undefined : '_blank'} rel="noreferrer">
-                    <PixelIcon name={{ Email: 'mail', GitHub: 'github', LinkedIn: 'linkedin' }[link.label]} size={link.label === 'Email' ? 1.5 : 1.75} />
+                    <PixelIcon name={{ Email: 'mail', GitHub: 'github', LinkedIn: 'linkedin' }[link.label]} size={link.label === 'LinkedIn' ? 1.75 : 1.5} />
                     <span className="contact-label">{link.label.toLowerCase()}</span>
                     <span className="contact-value">{link.value ?? link.href.replace(/^https:\/\/(www\.)?/, '')}</span>
                   </a>

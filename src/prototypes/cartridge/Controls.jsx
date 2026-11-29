@@ -37,7 +37,7 @@ export default function Controls({ theme, handheld, onTheme, onHandheld }) {
                   aria-label={link.label}
                   title={link.label}
                 >
-                  <PixelIcon name={socialIcons[link.label]} size={link.label === 'Email' ? 1.5 : 1.75} />
+                  <PixelIcon name={socialIcons[link.label]} size={link.label === 'LinkedIn' ? 1.75 : 1.5} />
                 </a>
               </li>
             ))}

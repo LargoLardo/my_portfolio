@@ -58,7 +58,7 @@ export default function ProjectDialog({ index, open, onClose, onStep }) {
           {project.stack.split(' / ').map(item => <li key={item} className="chip">{item.toLowerCase()}</li>)}
         </ul>
         <a className="pd-link" href={project.href} target="_blank" rel="noreferrer">
-          <PixelIcon name="github" size={1.5} />
+          <PixelIcon name="github" size={1.25} />
           <span>view source on github</span>
           <PixelIcon name="arrow" size={1.5} />
         </a>
