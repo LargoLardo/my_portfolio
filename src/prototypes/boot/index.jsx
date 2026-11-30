@@ -76,10 +76,10 @@ function Marker({ tone, href, onClick, children }) {
   return <a className={`marker marker-${tone}`} href={href} target="_blank" rel="noreferrer">{children}</a>
 }
 
-function SectionHead({ index, label, children }) {
+function SectionHead({ label, children }) {
   return (
     <header className="section-head" data-reveal>
-      <p className="eyebrow"><span>{String(index).padStart(2, '0')}</span> {label}</p>
+      <p className="eyebrow">{label}</p>
       <h2>{children}</h2>
     </header>
   )
@@ -315,7 +315,7 @@ export default function Boot() {
             <p className="hero-tagline"><span className="caret" aria-hidden="true">&gt;</span> <TypedLine text={profile.tagline.toLowerCase()} start={booted} /><span className="block-cursor" aria-hidden="true" /></p>
 
             <div className="about">
-              <SectionHead index={1} label="me">
+              <SectionHead label="me">
                 i build at the intersection of{' '}
                 <StepUnderline text="machine learning">machine learning</StepUnderline>,{' '}
                 <StepUnderline text="creative tools" delay={160}>creative tools</StepUnderline>, and{' '}
@@ -330,7 +330,7 @@ export default function Boot() {
           </section>
 
           <section id="experience" aria-labelledby="experience-title">
-            <SectionHead index={2} label="experience">
+            <SectionHead label="experience">
               <span id="experience-title">where I’ve been <StepUnderline text="shipping">shipping</StepUnderline> lately.</span>
             </SectionHead>
             <ul className="roles">
@@ -341,7 +341,7 @@ export default function Boot() {
           </section>
 
           <section id="projects" aria-labelledby="projects-title">
-            <SectionHead index={3} label="projects">
+            <SectionHead label="projects">
               <span id="projects-title">a few things I’ve <StepUnderline text="built">built</StepUnderline>.</span>
             </SectionHead>
             <ul className="projects">
@@ -368,7 +368,7 @@ export default function Boot() {
           </section>
 
           <section id="education" aria-labelledby="education-title">
-            <SectionHead index={4} label="education">
+            <SectionHead label="education">
               <span id="education-title">where I’m <StepUnderline text="learning">learning</StepUnderline>.</span>
             </SectionHead>
             <a className="school draws-underline" href={profile.program} target="_blank" rel="noreferrer" data-reveal>
@@ -384,7 +384,7 @@ export default function Boot() {
           </section>
 
           <section id="contact" className="contact" aria-labelledby="contact-title">
-            <SectionHead index={5} label="contact">
+            <SectionHead label="contact">
               <span id="contact-title">say <StepUnderline text="hi">hi</StepUnderline>. the inbox is open.</span>
             </SectionHead>
             <ul className="contact-links">
