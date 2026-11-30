@@ -250,6 +250,11 @@ html[data-booting] {
   top: 120px;
 }
 
+/* All four corners match: no Game Boy corner, and no caption under the screen. */
+.boot .life-player {
+  border-radius: 12px;
+}
+
 /* ---------- phosphor carried into the page ---------- */
 
 /* At night the page keeps a little of the intro's glow on its lit pixels. */
@@ -493,9 +498,9 @@ html[data-booting] {
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas:
       'head head'
-      'screen ticker'
       'screen controls'
       'screen gen';
+    grid-template-rows: auto 1fr 1fr;
     align-items: center;
     column-gap: 16px;
     width: min(100%, 380px);
@@ -510,20 +515,17 @@ html[data-booting] {
     grid-area: screen;
   }
 
-  .boot .is-inline .lp-ticker {
-    grid-area: ticker;
-    margin: 0;
-  }
-
+  /* Beside the screen, the controls and the generation count sit together as one centred group. */
   .boot .is-inline .lp-controls {
     grid-area: controls;
-    justify-content: flex-start;
-    margin: 0;
+    align-self: end;
+    margin: 0 0 12px;
   }
 
   .boot .is-inline .lp-gen {
     grid-area: gen;
-    margin: 0;
+    align-self: start;
+    margin: 12px 2px 0;
   }
 }
 

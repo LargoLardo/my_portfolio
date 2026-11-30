@@ -13,7 +13,7 @@ const SCROLL_BOOST = 4
 const GLIDER = [[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]]
 
 // Track one is whatever the intro board left in the player's window when it docked.
-const patterns = [{ name: 'primordial soup', note: 'the intro board, docked and still running', soup: true }, ...famous]
+const patterns = [{ name: 'primordial soup', soup: true }, ...famous]
 
 function seed(pattern) {
   const cells = new Uint8Array(SIZE * SIZE)
@@ -152,7 +152,6 @@ export default function LifePlayer({ ref, palette, live, className = '' }) {
   }
 
   const pattern = patterns[track]
-  const ticker = `${pattern.name} — ${pattern.note}`
 
   return (
     <section className={`life-player ${className}`} aria-label="Game of Life player">
@@ -179,12 +178,6 @@ export default function LifePlayer({ ref, palette, live, className = '' }) {
           onPointerCancel={() => { paintRef.current = null }}
         />
         <span className="lp-scan" key={track} aria-hidden="true" />
-      </div>
-      <div className="lp-ticker" aria-live="polite">
-        <span className="sr-only">{ticker}</span>
-        <span className="lp-ticker-track" key={track} aria-hidden="true">
-          <span>{ticker} ✦ </span><span>{ticker} ✦ </span>
-        </span>
       </div>
       <div className="lp-controls">
         <button type="button" onClick={() => load(track - 1)} aria-label="Previous pattern"><PixelIcon name="prev" size={1.5} /></button>
