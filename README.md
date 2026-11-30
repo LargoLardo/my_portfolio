@@ -8,8 +8,8 @@ Each page view on the live site is appended to a Redis list (Upstash, connected 
 It records the time, approximate city/region/country, path, referring site, `?via=` tag and a random
 per-browser id. Records stay until you delete them.
 
-Setup, once: in Vercel → Storage, create an Upstash Redis database, connect it to this project, and
-redeploy. Then copy `KV_REST_API_URL` and `KV_REST_API_TOKEN` from the store's `.env.local` tab into
-a local `.env.local`.
+Setup, once: in Vercel → Storage, create an Upstash Redis database and connect it to this project.
+Add a `VISITS_KEY` environment variable (any long random string) and redeploy.
 
-    npm run visits -- help
+To read it, open the live site's DevTools console and run `await visits('your VISITS_KEY')`, then
+`visits.help()` for the commands.

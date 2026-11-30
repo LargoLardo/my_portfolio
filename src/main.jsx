@@ -3,9 +3,10 @@ import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
 import MinimalPortfolio from './MinimalPortfolio.jsx'
 import './styles.css'
-import { recordVisit } from './visit.js'
+import { addVisitsConsole, recordVisit } from './visit.js'
 
 recordVisit()
+addVisitsConsole()
 
 if (location.pathname === '/space') {
   try {
