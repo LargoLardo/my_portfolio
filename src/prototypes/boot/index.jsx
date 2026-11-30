@@ -15,6 +15,7 @@ import StepUnderline from '../cartridge/StepUnderline.jsx'
 import Wordmark from '../cartridge/Wordmark.jsx'
 import { pixelWipe } from '../cartridge/pixelWipe.js'
 import BootScreen from './BootScreen.jsx'
+import HeroTerminal from './HeroTerminal.jsx'
 import LifePlayer from './LifePlayer.jsx'
 
 const sections = ['me', 'experience', 'projects', 'education']
@@ -82,22 +83,6 @@ function SectionHead({ label, children }) {
       <p className="eyebrow">{label}</p>
       <h2>{children}</h2>
     </header>
-  )
-}
-
-// Types a line out a character at a time once `start` turns on; screen readers get it whole.
-function TypedLine({ text, start }) {
-  const [count, setCount] = useState(reducedMotion ? text.length : 0)
-  useEffect(() => {
-    if (!start || count >= text.length) return
-    const timer = setTimeout(() => setCount(value => value + 1), count === 0 ? 420 : 24)
-    return () => clearTimeout(timer)
-  }, [start, count, text])
-  return (
-    <>
-      <span className="sr-only">{text}</span>
-      <span aria-hidden="true">{text.slice(0, count)}</span>
-    </>
   )
 }
 
@@ -318,7 +303,7 @@ export default function Boot() {
                 Systems Design Engineering @UWaterloo
               </a>
             </p>
-            <p className="hero-tagline"><span className="caret" aria-hidden="true">&gt;</span> <TypedLine text={profile.tagline.toLowerCase()} start={booted} /><span className="block-cursor" aria-hidden="true" /></p>
+            <HeroTerminal tagline={profile.tagline.toLowerCase()} start={booted} />
 
             <div className="about">
               <SectionHead label="me">

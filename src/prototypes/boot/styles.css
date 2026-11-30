@@ -320,6 +320,82 @@ html[data-booting] {
   translate: 0 0;
 }
 
+/* ---------- the message prompt: for visitors who read to the bottom and come back up ---------- */
+
+/* The question's line is held from the start, so nothing below jumps when it types itself in. */
+.boot .hero-message {
+  min-height: 25px;
+  padding-top: 6px;
+  color: var(--muted);
+  font: 14px/1.6 var(--font-pixel);
+}
+
+/* The question and the replies are the terminal's output: smaller, and lined up with the text after
+   each line's "> ". */
+.boot :is(.msg-question, .msg-status) {
+  display: block;
+  margin: 0;
+  padding: 0 0 0 18px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 12px/1.6 var(--font-pixel);
+  text-align: left;
+}
+
+.boot button.msg-question {
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.boot button.msg-question:is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+
+.boot .msg-status a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+/* What the visitor types: a mirror of a real input laid invisibly over the line, so a click or tap
+   anywhere on it focuses the input, and the block cursor stays at the end of the text. */
+.boot .msg-line {
+  position: relative;
+  margin: 2px 0;
+  padding-left: 18px;
+  color: var(--text);
+  text-indent: -18px;
+  overflow-wrap: anywhere;
+}
+
+.boot .msg-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  opacity: 0;
+  font-size: 16px;
+  cursor: text;
+}
+
+.boot .msg-ghost {
+  margin-left: 10px;
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+/* The cursor only blinks while the prompt has focus; away from it, it waits, dimmed. */
+.boot .msg-line:not(:focus-within) .block-cursor {
+  opacity: 0.4;
+  animation: none;
+}
+
 /* ---------- projects read like a track list: number, title, when ---------- */
 
 .boot .project-date {
@@ -387,9 +463,10 @@ html[data-booting] {
   line-height: 1.5;
 }
 
-/* Without the hover hint under the name, the about section can sit a little closer. */
+/* Without the hover hint under the name, the about section can sit a little closer; the message
+   prompt's reserved line makes up the rest of the gap. */
 .boot .about {
-  margin-top: 92px;
+  margin-top: 67px;
 }
 
 .boot .section-head::before {
