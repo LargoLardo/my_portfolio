@@ -141,7 +141,13 @@ export default function Boot() {
   const [active, setActive] = useState('me')
   const [narrow, setNarrow] = useState(() => matchMedia(NARROW).matches)
   const [drawer, setDrawer] = useState(false)
-  const [openRole, setOpenRole] = useState(0)
+  // Each role opens and closes on its own, so several can be open at once.
+  const [openRoles, setOpenRoles] = useState(() => new Set([0]))
+  const toggleRole = (index) => setOpenRoles((value) => {
+    const next = new Set(value)
+    if (!next.delete(index)) next.add(index)
+    return next
+  })
   const [dialog, setDialog] = useState({ index: 0, open: false })
   const [time, setTime] = useState(localTime)
 
@@ -335,7 +341,7 @@ export default function Boot() {
             </SectionHead>
             <ul className="roles">
               {[shopify, ontario].map((role, index) => (
-                <Role key={role.company} role={role} open={openRole === index} onToggle={() => setOpenRole(value => (value === index ? -1 : index))} />
+                <Role key={role.company} role={role} open={openRoles.has(index)} onToggle={() => toggleRole(index)} />
               ))}
             </ul>
           </section>
