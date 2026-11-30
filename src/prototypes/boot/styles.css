@@ -382,17 +382,8 @@ html[data-booting] {
   box-shadow: none;
 }
 
-/* The link arrow rides right after the name rather than floating at the far edge. */
 .boot .school-name {
-  display: flex;
-  align-items: center;
-  gap: 10px;
   margin-bottom: 6px;
-}
-
-.boot .school-arrow {
-  display: block;
-  flex: none;
 }
 
 .boot .school-detail {
@@ -506,10 +497,6 @@ html[data-booting] {
 
   .boot .school {
     grid-template-columns: 40px minmax(0, 1fr);
-  }
-
-  .boot .school-arrow {
-    display: none;
   }
 
   .boot .life-player.is-inline {

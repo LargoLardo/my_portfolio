@@ -382,7 +382,6 @@ export default function Boot() {
               <span className="school-text">
                 <span className="school-name">
                   <StepUnderline text={education.school} trigger="hover">{education.school}</StepUnderline>
-                  <PixelIcon name="arrow" size={1.5} className="school-arrow" />
                 </span>
                 <span className="school-detail">{education.detail.replace(/\.$/, '')}</span>
               </span>
