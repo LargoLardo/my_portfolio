@@ -422,8 +422,8 @@ html[data-booting] {
 
 /* ---------- phones: the sidebar is a drawer, so the player sits at the top of the page ---------- */
 
-/* Nothing blinks: the cursors and the status dots hold steady. */
-.boot :is(.led, .block-cursor, .glyph.is-cursor .px.is-on),
+/* Only the terminal cursor after the tagline blinks; the name's cursor and the status dots hold steady. */
+.boot :is(.led, .glyph.is-cursor .px.is-on),
 .boot .now-badge::before {
   animation: none;
 }
