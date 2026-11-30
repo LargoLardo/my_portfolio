@@ -302,7 +302,7 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock 
       let frame = requestAnimationFrame(() => {
         frame = requestAnimationFrame(() => setDrawn(true))
       })
-      const hold = setTimeout(() => setPhase('spread'), 1250)
+      const hold = setTimeout(() => setPhase('spread'), 900)
       const skip = () => setPhase('spread')
       const skipEvents = ['pointerdown', 'keydown', 'wheel', 'touchmove']
       skipEvents.forEach(type => addEventListener(type, skip, { passive: true }))

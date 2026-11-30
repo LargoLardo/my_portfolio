@@ -134,7 +134,7 @@ html[data-booting] {
 .boot-word > span {
   display: inline-block;
   transition: opacity 0.7s var(--ease), filter 0.9s var(--ease), translate 1s var(--ease);
-  transition-delay: calc(var(--i) * 45ms);
+  transition-delay: calc(var(--i) * 40ms);
 }
 
 .boot-title:not(.is-drawn) .boot-word > span {
