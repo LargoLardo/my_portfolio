@@ -12,10 +12,6 @@ dist
 dist-ssr
 *.local
 
-# Local copies of the visit log written by `npm run visits`
-visits.json
-visits-cleared-*.json
-
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

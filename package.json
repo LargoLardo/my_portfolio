@@ -7,8 +7,7 @@
     "dev": "vite",
     "build": "vite build && node scripts/build-worker.js",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "visits": "node --env-file-if-exists=.env.local scripts/visits.mjs"
+    "preview": "vite preview"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",
