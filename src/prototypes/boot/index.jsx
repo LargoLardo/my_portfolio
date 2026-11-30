@@ -20,7 +20,7 @@ import LifePlayer from './LifePlayer.jsx'
 const sections = ['me', 'experience', 'projects', 'education']
 const NARROW = '(max-width: 959px)'
 // Page colours for each theme, used to flood the screen during a theme change.
-const backgrounds = { paper: '#f3f0e7', night: '#0e1110' }
+const backgrounds = { paper: '#efe5cf', night: '#0e1110' }
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 const months = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
 

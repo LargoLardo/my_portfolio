@@ -9,6 +9,19 @@
   --screen-off: rgba(190, 255, 205, 0.05);
 }
 
+/* Light mode is cream rather than near-white: a warmer, deeper paper, with surfaces and lines to match. */
+:root[data-theme='paper'] {
+  --bg: #efe5cf;
+  --raised: #f7f0e0;
+  --text: #3b362c;
+  --muted: #7b7360;
+  --faint: #e2d7bd;
+  --line: rgba(70, 52, 20, 0.15);
+  --cell-ghost: rgba(70, 52, 20, 0.07);
+  --frame: #e3d8be;
+  --frame-ink: #6b6352;
+}
+
 html[data-booting] {
   overflow: hidden;
 }
