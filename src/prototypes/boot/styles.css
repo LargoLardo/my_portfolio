@@ -409,6 +409,12 @@ html[data-booting] {
 
 /* ---------- phones: the sidebar is a drawer, so the player sits at the top of the page ---------- */
 
+/* Nothing blinks: the cursors and the status dots hold steady. */
+.boot :is(.led, .block-cursor, .glyph.is-cursor .px.is-on),
+.boot .now-badge::before {
+  animation: none;
+}
+
 /* ---------- markers: the coloured links in the hero and the bullets ----------
    At rest each one is a full highlight over the whole word. On hover its hot colour dithers in, the
    way an old screen fades up (a quarter of the pixels, then half, then three quarters, then solid),
