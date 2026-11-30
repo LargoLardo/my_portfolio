@@ -349,22 +349,16 @@ html[data-booting] {
 
 /* ---------- fewer rules: spacing does the grouping ---------- */
 
-/* The stepped chips keep their pixel outline, but dimmed so they label rather than shout; the row
-   you're on brings its chips up to full ink. */
-.boot .pixel-box {
-  --edge: color-mix(in srgb, var(--ink) 26%, transparent);
-  background: transparent;
-  color: var(--text);
-  box-shadow:
-    0 -2px 0 0 var(--edge),
-    0 2px 0 0 var(--edge),
-    -2px 0 0 0 var(--edge),
-    2px 0 0 0 var(--edge);
-  transition: color 0.2s, box-shadow 0.2s;
+/* A role's dates are plain pixel text, with no box around them; the row you're on brings them up to
+   full ink. */
+.boot .role-date {
+  color: var(--muted);
+  font: 11.5px/1.5 var(--font-pixel);
+  white-space: nowrap;
+  transition: color 0.2s;
 }
 
-.boot .role-head:hover .pixel-box {
-  --edge: var(--ink);
+.boot .role-head:hover .role-date {
   color: var(--ink);
 }
 

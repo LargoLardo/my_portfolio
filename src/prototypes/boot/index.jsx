@@ -113,7 +113,7 @@ function Role({ role, open, onToggle }) {
         </span>
         <span className="role-meta">
           {isCurrent(role.date) && <span className="now-badge">now</span>}
-          <span className="pixel-box">{shortDate(role.date)}</span>
+          <span className="role-date">{shortDate(role.date)}</span>
         </span>
         <span className="role-toggle" aria-hidden="true" />
       </button>
