@@ -142,8 +142,15 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock 
 
     const dock = () => {
       docked = true
+      let handover = readWindow(boardRef.current)
+      // Docked before life had spread into the middle (a quick scroll, or a reload part-way down the
+      // page)? Seed the window, so the player never starts on a blank screen.
+      const alive = handover.cells.reduce((sum, cell) => sum + cell, 0)
+      if (phaseRef.current !== 'done' && alive < SIZE * SIZE * DENSITY * 0.4) {
+        handover = { cells: randomCells(SIZE * SIZE, DENSITY), levels: new Float32Array(SIZE * SIZE), generation: handover.generation }
+      }
       adopted = playerRef.current
-      adopted?.adopt(readWindow(boardRef.current))
+      adopted?.adopt(handover)
       overlay.setAttribute('data-docked', '')
       root.setAttribute('data-docked', '')
       root.setAttribute('data-booted', '')
