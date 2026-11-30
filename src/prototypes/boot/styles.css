@@ -294,25 +294,25 @@ html[data-booting] {
 
 /* ---------- the hero arrives around its name ---------- */
 
-/* Once the board docks, the hero rises in line by line, name included, and the tagline types itself out. */
+/* As the board lands, the hero rises in line by line, name included, and the tagline types itself out. */
 .boot .hero > :is(.eyebrow-live, #hero-name, .hero-role, .hero-tagline) {
   opacity: 0;
   translate: 0 10px;
   transition:
-    opacity 0.6s var(--ease) var(--in-delay, 0ms),
-    translate 0.8s var(--ease) var(--in-delay, 0ms);
+    opacity 0.4s var(--ease) var(--in-delay, 0ms),
+    translate 0.5s var(--ease) var(--in-delay, 0ms);
 }
 
 .boot .hero > #hero-name {
-  --in-delay: 80ms;
+  --in-delay: 40ms;
 }
 
 .boot .hero > .hero-role {
-  --in-delay: 170ms;
+  --in-delay: 90ms;
 }
 
 .boot .hero > .hero-tagline {
-  --in-delay: 260ms;
+  --in-delay: 140ms;
 }
 
 :root[data-booted] .boot .hero > :is(.eyebrow-live, #hero-name, .hero-role, .hero-tagline) {

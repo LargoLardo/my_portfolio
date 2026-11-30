@@ -14,7 +14,7 @@ function TypedLine({ text, start }) {
   const [count, setCount] = useState(reducedMotion ? text.length : 0)
   useEffect(() => {
     if (!start || count >= text.length) return
-    const timer = setTimeout(() => setCount(value => value + 1), count === 0 ? 420 : 24)
+    const timer = setTimeout(() => setCount(value => value + 1), count === 0 ? 200 : 22)
     return () => clearTimeout(timer)
   }, [start, count, text])
   return (

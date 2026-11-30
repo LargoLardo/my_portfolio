@@ -68,7 +68,7 @@ function writeWindow(board, { cells, levels, generation }) {
  * land exactly on the player's cells, then the board hands them over and hides. Scrolling back up
  * takes the player's cells back, so whatever was playing carries on across the full screen.
  */
-export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock }) {
+export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock, onBoot }) {
   const rootRef = useRef(null)
   const screenRef = useRef(null)
   const canvasRef = useRef(null)
@@ -82,12 +82,14 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock 
   const pointerTypeRef = useRef('mouse')
   const coloursRef = useRef({ cell: '#53d66f', hover: '#ffb547' })
   const onDockRef = useRef(onDock)
+  const onBootRef = useRef(onBoot)
   const [phase, setPhase] = useState(reducedMotion ? 'done' : 'name')
   const [drawn, setDrawn] = useState(false)
   const phaseRef = useRef(phase)
 
   useEffect(() => {
     onDockRef.current = onDock
+    onBootRef.current = onBoot
     phaseRef.current = phase
   })
 
@@ -104,6 +106,7 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock 
     let lastStep = 0
     let progress = null
     let docked = false
+    let booted = false
     let adopted = null
     let previousLayout = ''
 
@@ -140,6 +143,13 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock 
       escortsRef.current = []
     }
 
+    // The hero starts rising in (and its tagline typing) once, the first time the board nears the player.
+    const boot = () => {
+      booted = true
+      root.setAttribute('data-booted', '')
+      onBootRef.current?.()
+    }
+
     const dock = () => {
       docked = true
       let handover = readWindow(boardRef.current)
@@ -153,7 +163,7 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock 
       adopted?.adopt(handover)
       overlay.setAttribute('data-docked', '')
       root.setAttribute('data-docked', '')
-      root.setAttribute('data-booted', '')
+      if (!booted) boot()
       onDockRef.current?.(true)
     }
 
@@ -193,6 +203,8 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock 
       const board = boardRef.current
       const { width, height, cellSize } = board
       const eased = smoothstep(progress)
+      // Don't wait for the board to settle: the hero rises in as the page around it starts to show.
+      if (!booted && eased > 0.7) boot()
       const rect = {
         left: lerp(0, slot.left, eased),
         top: lerp(0, slot.top, eased),

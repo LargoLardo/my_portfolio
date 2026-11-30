@@ -249,10 +249,7 @@ export default function Boot() {
     <div className="cartridge boot">
       <a className="skip-link" href="#me">skip to content</a>
 
-      <BootScreen trackRef={trackRef} playerRef={playerRef} reducedMotion={reducedMotion} onDock={(value) => {
-        setDocked(value)
-        if (value) setBooted(true)
-      }} />
+      <BootScreen trackRef={trackRef} playerRef={playerRef} reducedMotion={reducedMotion} onDock={setDocked} onBoot={() => setBooted(true)} />
 
       <div className="mobile-bar">
         <button
