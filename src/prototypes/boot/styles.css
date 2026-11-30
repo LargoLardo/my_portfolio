@@ -499,6 +499,16 @@ html[data-booting] {
     grid-template-columns: 40px minmax(0, 1fr);
   }
 
+  /* The school name is wider than a phone's column, so let it wrap; there's no hover underline to keep
+     on one line here. */
+  .boot .school-name .step-underline {
+    white-space: normal;
+  }
+
+  .boot .school-name .step-underline svg {
+    display: none;
+  }
+
   .boot .life-player.is-inline {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
