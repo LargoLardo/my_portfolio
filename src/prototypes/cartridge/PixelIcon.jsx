@@ -1,6 +1,13 @@
 import { icons } from './pixels.js'
 
-const colours = { '#': 'currentColor', p: 'var(--planet)', r: 'var(--ring)' }
+// p/h: the planet and its highlight; r/s: the ring's near and far sides.
+const colours = {
+  '#': 'currentColor',
+  p: 'var(--planet)',
+  h: 'color-mix(in srgb, var(--planet), white 38%)',
+  r: 'var(--ring)',
+  s: 'color-mix(in srgb, var(--ring) 50%, transparent)',
+}
 
 // Renders a bitmap from pixels.js as crisp SVG, merging horizontal runs into single rects.
 export default function PixelIcon({ name, size = 2, className = '' }) {
