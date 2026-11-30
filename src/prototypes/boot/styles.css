@@ -404,6 +404,68 @@ html[data-booting] {
 
 /* ---------- phones: the sidebar is a drawer, so the player sits at the top of the page ---------- */
 
+/* ---------- markers: the coloured links in the hero and the bullets ----------
+   At rest each one is a full highlight over the whole word. On hover its hot colour dithers in, the
+   way an old screen fades up (a quarter of the pixels, then half, then three quarters, then solid),
+   and the text inverts to read on it. */
+.boot .marker {
+  margin: 0 -0.04em;
+  padding: 0.08em 0.24em;
+  border-radius: 3px;
+  background: linear-gradient(var(--mk), var(--mk));
+  transition: none;
+}
+
+.boot .marker-yellow {
+  --mk-hot: var(--marker-yellow-hot);
+}
+
+.boot .marker-green {
+  --mk-hot: var(--marker-green-hot);
+}
+
+.boot .marker-red {
+  --mk-hot: var(--marker-red-hot);
+}
+
+.boot .marker-blue {
+  --mk-hot: var(--marker-blue-hot);
+}
+
+.boot .marker-purple {
+  --mk-hot: var(--marker-purple-hot);
+}
+
+.boot .marker:is(:hover, :focus-visible) {
+  background:
+    linear-gradient(var(--mk-hot), var(--mk-hot)) 0 0 / 4px 4px,
+    linear-gradient(var(--mk), var(--mk));
+  color: #0e1110;
+  animation: marker-dither 0.28s step-end;
+  transition: color 0s 0.14s;
+}
+
+@keyframes marker-dither {
+  0% {
+    background-image: conic-gradient(var(--mk-hot) 25%, transparent 0), linear-gradient(var(--mk), var(--mk));
+  }
+
+  25% {
+    background-image:
+      conic-gradient(var(--mk-hot) 25%, transparent 0 50%, var(--mk-hot) 0 75%, transparent 0),
+      linear-gradient(var(--mk), var(--mk));
+  }
+
+  50% {
+    background-image: conic-gradient(var(--mk-hot) 75%, transparent 0), linear-gradient(var(--mk), var(--mk));
+  }
+
+  75%,
+  100% {
+    background-image: linear-gradient(var(--mk-hot), var(--mk-hot)), linear-gradient(var(--mk), var(--mk));
+  }
+}
+
 @media (max-width: 959px) {
   .boot .mobile-bar {
     border-bottom-color: transparent;
@@ -477,7 +539,8 @@ html[data-booting] {
     transition: none;
   }
 
-  .boot-hint {
+  .boot-hint,
+  .boot .marker:is(:hover, :focus-visible) {
     animation: none;
   }
 }
