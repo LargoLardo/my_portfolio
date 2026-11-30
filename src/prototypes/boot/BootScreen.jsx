@@ -483,7 +483,7 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock 
         aria-label="Scroll to the page"
         onClick={() => scrollTo({ top: trackRef.current.offsetHeight, behavior: 'smooth' })}
       >
-        <PixelIcon name="down" size={2} />
+        <PixelIcon name="down" size={3} />
       </button>
 
       <div className="boot-frame" ref={frameRef} aria-hidden="true" />

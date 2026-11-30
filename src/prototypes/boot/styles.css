@@ -161,51 +161,51 @@ html[data-booting] {
   filter: opacity(0);
 }
 
-/* The only hint: an arrow on a small black tile, so it reads over the busiest board. It's a button
-   too, for anyone who'd rather click than scroll. */
+/* The only hint: a white arrow in a soft pool of black (the same glow the title sits in), so it reads
+   over the busiest board. It's a button too, for anyone who'd rather click than scroll. The arrow and
+   its glow bob together, so the arrow always stays centred in it. */
 .boot-hint {
   position: absolute;
   /* The board is as tall as the largest viewport; keep the hint above a phone's toolbar. */
-  bottom: calc(28px + 100lvh - 100svh);
+  bottom: calc(12px + 100lvh - 100svh);
   left: 50%;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 76px;
+  height: 76px;
   padding: 0;
-  border: 1px solid rgb(255 255 255 / 0.12);
-  border-radius: 12px;
-  background: rgb(0 0 0 / 0.9);
-  box-shadow: 0 0 20px 8px rgb(0 0 0 / 0.6);
-  color: var(--boot-accent);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.95), rgb(0 0 0 / 0.85) 45%, rgb(0 0 0 / 0.45) 75%, transparent);
+  color: #fff;
   translate: -50% 0;
   opacity: calc(1 - var(--p) * 5);
   pointer-events: auto;
   cursor: pointer;
-  transition: filter 1s var(--ease) 1s, border-color 0.2s;
-}
-
-.boot-hint:hover {
-  border-color: rgb(var(--boot-glow) / 0.55);
+  animation: boot-bob 1.6s var(--ease) infinite;
+  transition: filter 1s var(--ease) 1s;
 }
 
 .boot-hint:focus-visible {
   outline: 2px solid var(--boot-accent);
-  outline-offset: 3px;
+  outline-offset: -8px;
 }
 
 .boot-hint .pixel-icon {
-  filter: drop-shadow(0 0 4px rgb(var(--boot-glow) / 0.6));
-  animation: boot-nudge 1.6s var(--ease) infinite;
+  filter: drop-shadow(0 0 2px #000);
+  transition: filter 0.25s;
+}
+
+.boot-hint:hover .pixel-icon {
+  filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 6px rgb(255 255 255 / 0.55));
 }
 
 [data-phase='name'] .boot-hint {
   filter: opacity(0);
 }
 
-@keyframes boot-nudge {
+@keyframes boot-bob {
   50% {
-    translate: 0 4px;
+    translate: -50% 4px;
   }
 }
 
@@ -475,5 +475,9 @@ html[data-booting] {
   .boot-word > span,
   .boot-tagline {
     transition: none;
+  }
+
+  .boot-hint {
+    animation: none;
   }
 }
