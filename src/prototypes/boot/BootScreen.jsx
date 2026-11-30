@@ -361,31 +361,87 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
 
   // The intro has no resting place part-way: the board follows the scroll continuously, but when a
   // scroll comes to rest inside the track it carries on to the end it was heading for. A small nudge
-  // (under 6% of the way) falls back to where it came from instead. A finger still on the screen holds it.
+  // falls back to where it came from instead, and a finger still on the screen holds it.
+  //
+  // The end of the track (the hero, with the board docked) is a detent. Momentum stops there in both
+  // directions, so a flick down from the intro lands on the name instead of sailing past it, and a
+  // flick up through the page stops at the hero instead of falling back into the intro. Getting back
+  // into the intro takes a fresh scroll up from the hero, and a short pull before it gives.
   useEffect(() => {
     if (reducedMotion) return
     let timer = 0
     let lastY = scrollY
     let heading = 0
     let touching = false
+    // Where the current wheel gesture (momentum included) or finger began.
+    let wheelStart = null
+    let lastWheel = -Infinity
+    let pull = 0
+    let touchStart = null
+    // A fling from the page that crossed into the track; it goes back to the hero when it settles.
+    let carried = false
+    const travel = () => trackRef.current?.offsetHeight ?? 0
+
     const settle = () => {
-      const travel = trackRef.current?.offsetHeight ?? 0
-      if (touching || travel <= 0 || scrollY <= 0 || scrollY >= travel - 1) return
-      const progress = scrollY / travel
-      const forward = heading > 0 ? progress > 0.06 : heading < 0 ? progress > 0.94 : progress > 0.5
-      scrollTo({ top: forward ? travel : 0, behavior: 'smooth' })
+      if (touching) return
+      const line = travel()
+      const fromPage = carried
+      carried = false
+      touchStart = null
+      if (line <= 0 || scrollY <= 0 || scrollY >= line - 1) return
+      const progress = scrollY / line
+      const forward = fromPage || (heading > 0 ? progress > 0.06 : heading < 0 ? progress > 0.9 : progress > 0.5)
+      scrollTo({ top: forward ? line : 0, behavior: 'smooth' })
     }
     const later = () => {
       clearTimeout(timer)
       timer = setTimeout(settle, 120)
     }
+    const hold = (line) => scrollTo({ top: line, behavior: 'instant' })
+
+    const onWheel = (event) => {
+      const line = travel()
+      if (line <= 0 || event.ctrlKey) return
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1
+      const delta = event.deltaY * unit
+      // Wheel events closer together than this are one gesture, trackpad momentum included.
+      if (event.timeStamp - lastWheel > 220) {
+        wheelStart = scrollY
+        if (event.timeStamp - lastWheel > 600) pull = 0
+      }
+      lastWheel = event.timeStamp
+      touchStart = null
+      const next = scrollY + delta
+      if (delta > 0 && wheelStart < line - 1 && next > line) {
+        // Down from the intro: stop on the hero; the rest of this gesture's momentum is spent.
+        event.preventDefault()
+        if (scrollY < line) hold(line)
+      } else if (delta < 0 && scrollY >= line - 1 && next < line) {
+        // Up through the page: stop at the hero. A gesture that starts there pulls before it gives.
+        if (wheelStart > line + 1 || (pull -= delta) < 140) {
+          event.preventDefault()
+          if (scrollY > line) hold(line)
+        }
+      }
+    }
+
     const onScroll = () => {
+      const line = travel()
+      // A finger lifted mid-flick: the fling gets the same detent as wheel momentum.
+      if (!touching && touchStart !== null && line > 0) {
+        if (touchStart < line - 1 && lastY < line && scrollY > line) hold(line)
+        else if (touchStart > line + 1 && lastY > line && scrollY < line) {
+          carried = true
+          hold(line)
+        }
+      }
       if (scrollY !== lastY) heading = Math.sign(scrollY - lastY)
       lastY = scrollY
       later()
     }
     const onTouchStart = () => {
       touching = true
+      touchStart = scrollY
       clearTimeout(timer)
     }
     const onTouchEnd = () => {
@@ -394,9 +450,11 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
     }
     const events = [['scroll', onScroll], ['touchstart', onTouchStart], ['touchend', onTouchEnd], ['touchcancel', onTouchEnd]]
     events.forEach(([type, listener]) => addEventListener(type, listener, { passive: true }))
+    addEventListener('wheel', onWheel, { passive: false })
     return () => {
       clearTimeout(timer)
       events.forEach(([type, listener]) => removeEventListener(type, listener))
+      removeEventListener('wheel', onWheel)
     }
   }, [reducedMotion, trackRef])
 
