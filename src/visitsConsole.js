@@ -1,10 +1,13 @@
 // The visit log in the browser console. On the live site, open DevTools and run
-// `await visits('your VISITS_KEY')`. The key is remembered in this browser, so later `await visits()`
-// reloads. `visits.help()` lists the commands.
-const KEY_STORE = 'portfolio-visits-key'
+// `await visits('your key')`. The key is remembered in this browser, so later page loads read the log
+// and list the commands by themselves.
+import { KEY_STORE } from './visit.js'
+
 const DAY = 86_400_000
 
-const HELP = `await visits('key')     load the log (later just await visits() to refresh)
+const HELP = `visit log commands
+await visits('key')     load the log with your key (remembered in this browser afterwards)
+await visits()          reload the log
 visits.summary()        totals, unique visitors and top places
 visits.list(n)          the n most recent views, newest first (default 25, 'all' for every one)
 visits.since('7d')      views in the past 7 days, or since a date like '2026-11-01'
@@ -16,7 +19,8 @@ visits.records          the records as an array, e.g. visits.records.filter(v =>
 visits.download()       save the log as a .json file
 await visits.delete(id) delete records by id (the 8-character id from the tables is enough)
 await visits.clear()    delete every record (downloads a backup first)
-visits.forget()         remove the remembered key from this browser`
+visits.forget()         remove the remembered key from this browser (your views count again)
+visits.help()           show this list`
 
 let records = []
 let key = null
@@ -49,7 +53,7 @@ async function request(method, body) {
   })
   if (response.status === 401) {
     dropKey()
-    throw new Error("That key doesn't match VISITS_KEY. Run await visits('your key') again.")
+    throw new Error("That key isn't accepted. Run await visits('your key') again.")
   }
   const data = await response.json().catch(() => null)
   if (!response.ok) throw new Error(data?.error ?? `The visit log request failed with HTTP ${response.status}.`)
@@ -162,9 +166,18 @@ const commands = {
   },
 }
 
+// Called on page load in a browser that remembers the key.
+export async function resume() {
+  try {
+    await open()
+  } catch (error) {
+    console.warn(`Visit log: ${error.message}`)
+  }
+}
+
 export async function open(nextKey) {
   key = nextKey ?? key ?? savedKey()
-  if (!key) throw new Error("Pass your key the first time: await visits('your VISITS_KEY')")
+  if (!key) throw new Error("Pass your key the first time: await visits('your key')")
   records = await request('GET')
   try {
     localStorage.setItem(KEY_STORE, key)
@@ -174,5 +187,5 @@ export async function open(nextKey) {
   Object.assign(window.visits, commands)
   Object.defineProperty(window.visits, 'records', { get: () => records, configurable: true })
   commands.summary()
-  console.log('visits.help() lists the commands.')
+  console.log(`\n${HELP}`)
 }

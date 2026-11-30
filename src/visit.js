@@ -1,12 +1,27 @@
-// The owner's console reader for the log. It loads only when called: `await visits('your VISITS_KEY')`.
+export const KEY_STORE = 'portfolio-visits-key'
+
+const ownerKey = () => {
+  try {
+    return localStorage.getItem(KEY_STORE)
+  } catch {
+    return null
+  }
+}
+
+// The owner's console reader for the log: `await visits('your key')`. Once a browser remembers the
+// key, every page load there reads the log and lists the commands; visitors see nothing.
 export function addVisitsConsole() {
-  window.visits = async key => (await import('./visitsConsole.js')).open(key)
+  const reader = () => import('./visitsConsole.js')
+  window.visits = async key => (await reader()).open(key)
+  if (ownerKey()) reader().then(module => module.resume())
 }
 
 // Logs one view per page load to /api/visit. Only production builds served from a real host send it.
 // Share a link like loganzhao.com/?via=jane to see who opened it in visits.sources().
 export function recordVisit() {
   if (!import.meta.env.PROD || ['localhost', '127.0.0.1'].includes(location.hostname)) return
+  // Your own views stop counting once this browser remembers the key.
+  if (ownerKey()) return
 
   let visitor = null
   try {
