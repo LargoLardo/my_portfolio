@@ -50,7 +50,8 @@ export default function Controls({ theme, handheld, onTheme, onHandheld }) {
           aria-controls="social-links"
           onClick={() => setOpen(value => !value)}
         >
-          <span className="social-label">{open ? 'close' : 'socials'}</span>
+          {/* Open, the word folds away and only the × is left; the button keeps its name. */}
+          <span className="social-label">socials</span>
           <span className="social-plus" aria-hidden="true" />
         </button>
       </div>
