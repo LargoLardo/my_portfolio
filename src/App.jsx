@@ -34,13 +34,15 @@ const DEFAULT_RECORD_TRACKS = [
   },
 ]
 
+// The journal: each planet holds one thought, or a way I see the world. Placeholders for now; the
+// planet fields (world, color, position, palette, planetStyle) shape its look, the rest is the entry.
 const DISCOVERIES = [
   {
-    id: 'about',
+    id: 'entry-01',
     signal: 'traveler\'s signal',
     world: 'Wanderer',
-    title: 'Logan Zhao',
-    subtitle: 'Systems Design Engineering student at the University of Waterloo',
+    title: 'Untitled thought 01',
+    subtitle: 'The thought in one line goes here',
     color: '#7bdff2',
     hex: 0x7bdff2,
     position: [-31, 23, -75],
@@ -48,17 +50,17 @@ const DISCOVERIES = [
     palette: ['#172e3c', '#34576b', '#799488', '#d3d5bd'],
     planetStyle: { spots: 3 },
     body: [
-      'I am a Waterloo Systems Design Engineering student aiming toward machine learning, applied AI, and intelligent tools that turn messy inputs into useful systems.',
-      'The thread through my work is creation through algorithmic design: reconstruction pipelines, game-playing agents, evolutionary search, and interfaces that make complex systems feel explorable.',
+      'Placeholder entry. Write the thought out here: what you noticed, and when it first occurred to you.',
+      'A second paragraph for how it changed the way you see things, or what you still have not worked out.',
     ],
-    tags: ['Machine learning', 'Algorithmic design', 'Creative systems', 'Systems engineering'],
+    tags: ['Date TBD', 'Theme TBD'],
   },
   {
-    id: 'experience',
-    signal: 'recursive orbit',
+    id: 'entry-02',
+    signal: 'slow orbit',
     world: 'Green Giant',
-    title: "Heads-up Hold'em Poker AI",
-    subtitle: 'External-sampling MCCFR solver for no-limit poker',
+    title: 'Untitled thought 02',
+    subtitle: 'The thought in one line goes here',
     color: '#8ef6a4',
     hex: 0x8ef6a4,
     position: [36, 25, -72],
@@ -66,18 +68,17 @@ const DISCOVERIES = [
     palette: ['#324541', '#64746b', '#a7b5a2', '#d3ceae'],
     planetStyle: { rings: true, bands: true, ringTilt: 0.42 },
     body: [
-      "Built a heads-up no-limit Texas Hold'em AI and solver that trained a policy capable of winning more than 10BB/hr against basic heuristics using external-sampling MCCFR with regret matching.",
-      'Engineered card abstraction through bucketing with Monte Carlo equity and potential calculations, reaching roughly 80% similarity to known solvers.',
-      'Increased training speed by more than 10x on an 8-core CPU with a multiprocessing chunk-and-merge traversal pipeline.',
+      'Placeholder entry. Write the thought out here: what you noticed, and when it first occurred to you.',
+      'A second paragraph for how it changed the way you see things, or what you still have not worked out.',
     ],
-    tags: ['NumPy', 'MCCFR', 'Plotly', 'React', 'Flask', 'github.com/LargoLardo/lard_plays_poker'],
+    tags: ['Date TBD', 'Theme TBD'],
   },
   {
-    id: 'reminiscence',
-    signal: 'memory reconstruction',
+    id: 'entry-03',
+    signal: 'half-remembered echo',
     world: 'Timeless Twin',
-    title: 'Reminiscence',
-    subtitle: 'iPhone video to VR-ready Gaussian splats',
+    title: 'Untitled thought 03',
+    subtitle: 'The thought in one line goes here',
     color: '#ffbd6b',
     hex: 0xffbd6b,
     position: [46, 54, 54],
@@ -85,17 +86,17 @@ const DISCOVERIES = [
     palette: ['#4a3025', '#825940', '#b68d69', '#dbbe95'],
     planetStyle: { spots: 7, cracked: true },
     body: [
-      'Engineered an end-to-end app pipeline that converts iPhone videos into VR-ready Gaussian splats, coordinating a 9-stage workflow across SwiftUI, FastAPI, COLMAP, FastGS, and Unity.',
-      'Optimized reconstruction to run in under 2 minutes by streamlining frame extraction, sparse reconstruction, Gaussian splat training, and Unity prefab generation through Python backend automation.',
+      'Placeholder entry. Write the thought out here: what you noticed, and when it first occurred to you.',
+      'A second paragraph for how it changed the way you see things, or what you still have not worked out.',
     ],
-    tags: ['PyTorch', 'Swift', 'Unity/C#', 'OpenXR', 'FastAPI', 'github.com/LargoLardo/reminiscence'],
+    tags: ['Date TBD', 'Theme TBD'],
   },
   {
-    id: 'synesthesia',
-    signal: 'cross-media resonance',
+    id: 'entry-04',
+    signal: 'quiet resonance',
     world: 'Lunar Hollow',
-    title: 'Synthetic Synesthesia',
-    subtitle: 'Full-stack cross-media vibe translation',
+    title: 'Untitled thought 04',
+    subtitle: 'The thought in one line goes here',
     color: '#ff7a90',
     hex: 0xff7a90,
     position: [-48, 34, 62],
@@ -103,17 +104,17 @@ const DISCOVERIES = [
     palette: ['#250c17', '#6f1e30', '#c84a51', '#f4b184'],
     planetStyle: { rings: true, spots: 4, ringTilt: -0.24 },
     body: [
-      'Built a full-stack cross-media app that encodes an input emotional signature, generates a matching output in another medium, and reached up to 95% emotional-response alignment using TribeV2 scoring.',
-      'Improved output quality and cut processing time by owning DataFrame construction in the TribeV2 pipeline and using an evolutionary algorithm to iteratively evolve final outputs.',
+      'Placeholder entry. Write the thought out here: what you noticed, and when it first occurred to you.',
+      'A second paragraph for how it changed the way you see things, or what you still have not worked out.',
     ],
-    tags: ['PyTorch', 'Pandas', 'MongoDB', 'React', 'FastAPI', 'github.com/LargoLardo/synthetic_synesthesia'],
+    tags: ['Date TBD', 'Theme TBD'],
   },
   {
-    id: 'chess',
-    signal: 'waterloo transmission',
+    id: 'entry-05',
+    signal: 'distant transmission',
     world: 'Scholar\'s Moon',
-    title: 'Education',
-    subtitle: 'University of Waterloo, Systems Design Engineering',
+    title: 'Untitled thought 05',
+    subtitle: 'The thought in one line goes here',
     color: '#c69cff',
     hex: 0xc69cff,
     position: [-74, 44, -12],
@@ -121,17 +122,17 @@ const DISCOVERIES = [
     palette: ['#151023', '#4f3c78', '#9f7bd5', '#e1d5ff'],
     planetStyle: { bands: true, spots: 5 },
     body: [
-      'Bachelor of Applied Science in Systems Design Engineering at the University of Waterloo, expected 2030, with a 3.9 GPA.',
-      "Recipient of the W.J. Beynon Memorial Entrance Scholarship and President's Scholarship of Distinction.",
+      'Placeholder entry. Write the thought out here: what you noticed, and when it first occurred to you.',
+      'A second paragraph for how it changed the way you see things, or what you still have not worked out.',
     ],
-    tags: ['Systems Design Engineering', '3.9 GPA', 'Waterloo', 'Scholarships'],
+    tags: ['Date TBD', 'Theme TBD'],
   },
   {
-    id: 'poker',
+    id: 'entry-06',
     signal: 'journeygoer\'s relay',
     world: 'Midnight Seed',
-    title: 'Experience',
-    subtitle: 'Application Programmer, Ontario Government MPBSDP',
+    title: 'Untitled thought 06',
+    subtitle: 'The thought in one line goes here',
     color: '#7195cd',
     hex: 0x31558f,
     position: [4, 66, -78],
@@ -139,18 +140,17 @@ const DISCOVERIES = [
     palette: ['#030815', '#17345c', '#285488', '#6e92ad'],
     planetStyle: { rings: true, ringTilt: 0.78 },
     body: [
-      'Built and supported automated QA tooling for Cognos BI reports using the IBM Cognos API and Playwright, helping validate 1,000+ reports per hour and protect reporting integrity.',
-      'Worked with Redshift, DBeaver SQL, AWS Lambda ETL, audit logs, and Python Excel automation to clean, transform, monitor, and prepare analytics data across large BI workflows.',
-      'Previously organized NRGHacks for 200+ attendees, led a 50+ member coding club, and designed a Rotary club website that helped increase membership.',
+      'Placeholder entry. Write the thought out here: what you noticed, and when it first occurred to you.',
+      'A second paragraph for how it changed the way you see things, or what you still have not worked out.',
     ],
-    tags: ['Playwright', 'Cognos API', 'Redshift', 'AWS Lambda', 'Python', 'Leadership'],
+    tags: ['Date TBD', 'Theme TBD'],
   },
   {
-    id: 'education',
-    signal: 'search tree beacon',
+    id: 'entry-07',
+    signal: 'clear beacon',
     world: 'Glass Oracle',
-    title: 'RL/SL Chess Engine',
-    subtitle: 'Policy/value network with MCTS/PUCT search',
+    title: 'Untitled thought 07',
+    subtitle: 'The thought in one line goes here',
     color: '#9ee493',
     hex: 0x9ee493,
     position: [-26, 78, 50],
@@ -158,17 +158,17 @@ const DISCOVERIES = [
     palette: ['#0b2115', '#245d3b', '#72b36e', '#e2ffd4'],
     planetStyle: { rings: true, bands: true, ringTilt: -0.58 },
     body: [
-      'Architected a full-stack RL/SL hybrid chess engine from scratch with a policy/value network and MCTS/PUCT move search, reaching expert-level 2000 Elo strength through self-play.',
-      'Improved runtime search speed by more than 8x with lazy inference batching, transposition tables, and cached board encodings for deeper lookahead under fixed move-time budgets.',
+      'Placeholder entry. Write the thought out here: what you noticed, and when it first occurred to you.',
+      'A second paragraph for how it changed the way you see things, or what you still have not worked out.',
     ],
-    tags: ['PyTorch', 'MCTS', 'React', 'Vite', 'Flask', 'github.com/LargoLardo/lard_plays_chess'],
+    tags: ['Date TBD', 'Theme TBD'],
   },
   {
-    id: 'hobbies',
+    id: 'entry-08',
     signal: 'campfire frequency',
     world: 'Hearth Twin',
-    title: 'Hobbies',
-    subtitle: 'Games, movement, and worlds that make curiosity feel physical',
+    title: 'Untitled thought 08',
+    subtitle: 'The thought in one line goes here',
     color: '#ffcf87',
     hex: 0xffcf87,
     position: [82, 24, 44],
@@ -176,17 +176,14 @@ const DISCOVERIES = [
     palette: ['#261407', '#70411e', '#d1883e', '#ffe0a3'],
     planetStyle: { bands: true, spots: 6 },
     body: [
-      'Outside of building things, I enjoy badminton, chess, poker, ultimate frisbee, and games that reward exploration and patient systems thinking.',
-      'Outer Wilds is one of the major inspirations for this portfolio: the campfire, signalscope, mystery-first navigation, and feeling of looking into a huge unknown space all come from that love.',
-      'Reach me through email, LinkedIn, or GitHub if you want to talk ML, creative tools, game AI, or strange interactive projects.',
+      'Placeholder entry. Write the thought out here: what you noticed, and when it first occurred to you.',
+      'A second paragraph for how it changed the way you see things, or what you still have not worked out.',
     ],
-    tags: ['Badminton', 'Chess', 'Poker', 'Ultimate frisbee', 'Outer Wilds', 'logan.zhao@uwaterloo.ca', 'github.com/LargoLardo', 'linkedin.com/in/logan-zhao-328653232'],
+    tags: ['Date TBD', 'Theme TBD'],
   },
 ]
 
 const DISCOVERY_BY_ID = Object.fromEntries(DISCOVERIES.map((item) => [item.id, item]))
-const EGO_SECTION_TITLES = ['Logan Zhao', 'Education', 'Experience', 'Hobbies']
-const EGO_SECTION_TITLE_SET = new Set(EGO_SECTION_TITLES)
 
 function seededRandom(seed) {
   let value = seed
@@ -499,10 +496,10 @@ function Panel({ panelRef, discovery, closing, onClose, onExited }) {
     <aside ref={panelRef} className={`discovery-panel ${closing ? 'is-closing' : ''}`} aria-label={discovery.title} aria-hidden={closing} inert={closing} style={{ '--accent': discovery.color }} onAnimationEnd={(event) => {
       if (event.animationName === 'panel-exit') onExited()
     }}>
-      <button ref={closeRef} className="panel-close" type="button" onClick={onClose} aria-label="Close discovery">
+      <button ref={closeRef} className="panel-close" type="button" onClick={onClose} aria-label="Close entry">
         ×
       </button>
-      <p className="panel-eyebrow">FIELD NOTES / {String(DISCOVERIES.indexOf(discovery) + 1).padStart(2, '0')}</p>
+      <p className="panel-eyebrow">JOURNAL / ENTRY {String(DISCOVERIES.indexOf(discovery) + 1).padStart(2, '0')}</p>
       <p className="panel-signal"><span />{discovery.world} · {discovery.signal}</p>
       <h1>{discovery.title}</h1>
       <p className="panel-subtitle">{discovery.subtitle}</p>
@@ -529,52 +526,42 @@ function Panel({ panelRef, discovery, closing, onClose, onExited }) {
   )
 }
 
-function PortfolioSidebar({ open, activeId, onSelect, onClose, discoveredIds, portraits, children }) {
+function JournalSidebar({ open, activeId, onSelect, onClose, discoveredIds, portraits, children }) {
   const closeRef = useRef(null)
   useEffect(() => {
     if (open) closeRef.current?.focus({ preventScroll: true })
   }, [open])
-  const egoSections = EGO_SECTION_TITLES.map((title) => DISCOVERIES.find((discovery) => discovery.title === title)).filter(Boolean)
-  const projectSections = DISCOVERIES.filter((discovery) => !EGO_SECTION_TITLE_SET.has(discovery.title))
-  const sidebarGroups = [
-    ['The explorer', egoSections],
-    ['Projects & experiments', projectSections],
-  ]
-
   return (
-    <aside id="field-log" className={`section-sidebar ${open ? 'is-open' : ''}`} aria-label="Field log" aria-hidden={!open} inert={!open}>
+    <aside id="journal" className={`section-sidebar ${open ? 'is-open' : ''}`} aria-label="Journal" aria-hidden={!open} inert={!open}>
       <div className="section-sidebar-header">
         <div>
-          <span>EXPEDITION DIRECTORY / 08</span>
-          <strong>Field log</strong>
+          <span>ENTRIES / {String(DISCOVERIES.length).padStart(2, '0')}</span>
+          <strong>Journal</strong>
         </div>
-        <button ref={closeRef} type="button" onClick={onClose} aria-label="Close field log">
+        <button ref={closeRef} type="button" onClick={onClose} aria-label="Close journal">
           ×
         </button>
       </div>
-      <p className="section-intro">Every signal has a story. Choose a destination.</p>
+      <p className="section-intro">Every planet holds a thought. Choose one to read.</p>
 
       <div className="section-list">
-        {sidebarGroups.map(([groupName, discoveries]) => (
-          <div className="section-group" key={groupName}>
-            <p className="section-group-label">{groupName}</p>
-            {discoveries.map((discovery) => (
-              <button
-                className={`${activeId === discovery.id ? 'is-active' : ''} ${discoveredIds.has(discovery.id) ? 'is-discovered' : 'is-uncharted'}`}
-                data-discovered={discoveredIds.has(discovery.id)}
-                type="button"
-                key={discovery.id}
-                onClick={() => onSelect(discovery.id)}
-                style={{ '--accent': discovery.color }}
-              >
-                <img className="destination-portrait" src={portraits[discovery.id]} alt="" aria-hidden="true" />
-                <span className="destination-name">{discovery.world}<small>{discoveredIds.has(discovery.id) ? 'Located' : 'Uncharted'}</small></span>
-                <strong>{discovery.title}</strong>
-                <small>{discovery.subtitle}</small>
-              </button>
-            ))}
-          </div>
-        ))}
+        <div className="section-group">
+          {DISCOVERIES.map((discovery) => (
+            <button
+              className={`${activeId === discovery.id ? 'is-active' : ''} ${discoveredIds.has(discovery.id) ? 'is-discovered' : 'is-uncharted'}`}
+              data-discovered={discoveredIds.has(discovery.id)}
+              type="button"
+              key={discovery.id}
+              onClick={() => onSelect(discovery.id)}
+              style={{ '--accent': discovery.color }}
+            >
+              <img className="destination-portrait" src={portraits[discovery.id]} alt="" aria-hidden="true" />
+              <span className="destination-name">{discovery.world}<small>{discoveredIds.has(discovery.id) ? 'Located' : 'Uncharted'}</small></span>
+              <strong>{discovery.title}</strong>
+              <small>{discovery.subtitle}</small>
+            </button>
+          ))}
+        </div>
       </div>
       {children}
     </aside>
@@ -2280,7 +2267,7 @@ export default function App() {
         '--scope-progress-color': focusedData?.color ?? '#f2f59f',
       }}
     >
-      <div ref={mountRef} className="scene-mount" inert={!ignited} tabIndex={0} role="region" aria-label={orbitPhase === 'ground' ? 'Space exploration. Drag to look, use W A S D to move, and hold Space to scan. Use Field log to browse with a keyboard.' : 'Planetary orbit. Drag or use arrow keys to orbit. Press Escape to return to camp.'} />
+      <div ref={mountRef} className="scene-mount" inert={!ignited} tabIndex={0} role="region" aria-label={orbitPhase === 'ground' ? 'Space exploration. Drag to look, use W A S D to move, and hold Space to scan. Use Journal to browse with a keyboard.' : 'Planetary orbit. Drag or use arrow keys to orbit. Press Escape to return to camp.'} />
 
       <div className="darkness" aria-hidden="true" />
       <div className="boot-title" aria-hidden="true" style={{ '--boot-characters': UPLINK_MESSAGE.length }}>
@@ -2300,7 +2287,7 @@ export default function App() {
           ref={directoryButtonRef}
           className="sections-button"
           type="button"
-          aria-controls="field-log"
+          aria-controls="journal"
           aria-expanded={sidebarOpen}
           onClick={() => {
             setCompletedDiscovery(null)
@@ -2309,7 +2296,7 @@ export default function App() {
             setSidebarOpen((open) => !open)
           }}
         >
-          Field log <span aria-hidden="true">↗</span>
+          Journal <span aria-hidden="true">↗</span>
         </button>
 
         <button
@@ -2357,11 +2344,11 @@ export default function App() {
         <h2>A little curiosity goes a long way.</h2>
         <p>Drag to look around. Use WASD or arrow keys to walk around the campfire. On touch screens, drag with two fingers to walk.</p>
         <p>Hold Space or the right mouse button to scan. On touch screens, tap Signalscope, then drag to aim.</p>
-        <p>Keep a planet in the center of the scope to travel into orbit. Drag or use arrow keys to explore, then close the analysis to return to camp. Field log takes you directly to any destination.</p>
+        <p>Keep a planet in the center of the scope to travel into orbit. Drag or use arrow keys to explore, then close the entry to return to camp. The journal takes you straight to any entry.</p>
         <p>Click the phonograph to change the music. Press Escape to close a panel.</p>
       </aside>
 
-      <PortfolioSidebar
+      <JournalSidebar
         open={sidebarOpen}
         activeId={activeDiscovery}
         discoveredIds={discoveredIds}
@@ -2379,7 +2366,7 @@ export default function App() {
           }}>Controls</button>
           <a href="/">Back to portfolio ↗</a>
         </div>
-      </PortfolioSidebar>
+      </JournalSidebar>
       <svg ref={connectorRef} className="analysis-connector" aria-hidden="true" style={{ color: activeData?.color }}><path /><circle r="3" /></svg>
       <Panel panelRef={panelRef} discovery={activeData} closing={discoveryClosing} onClose={closeDiscovery} onExited={() => {
         setActiveDiscovery(null)
