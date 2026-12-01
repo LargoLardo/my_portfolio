@@ -17,6 +17,7 @@ import { pixelWipe } from '../cartridge/pixelWipe.js'
 import BootScreen from './BootScreen.jsx'
 import HeroTerminal from './HeroTerminal.jsx'
 import LifePlayer from './LifePlayer.jsx'
+import OrbitCard from './OrbitCard.jsx'
 
 const sections = ['me', 'experience', 'projects', 'education']
 const NARROW = '(max-width: 959px)'
@@ -385,14 +386,7 @@ export default function Boot() {
                 </li>
               ))}
             </ul>
-            <a className="orbit" href={profile.space} data-reveal>
-              <PixelIcon name="saturn" size={3} />
-              <span>
-                <span className="orbit-title">enter orbit</span>
-                <span className="orbit-detail">the immersive, space-bound version of this site</span>
-              </span>
-              <PixelIcon name="arrow" size={2} className="orbit-arrow" />
-            </a>
+            <OrbitCard href={profile.space} />
           </section>
         </main>
       </div>
