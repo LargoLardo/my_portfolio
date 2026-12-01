@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { links, profile } from '../../content.js'
 import PixelIcon from './PixelIcon.jsx'
+import { leaveForSpace } from './leaveForSpace.js'
 
 const socialIcons = { Email: 'mail', GitHub: 'github', LinkedIn: 'linkedin' }
 
@@ -81,7 +82,7 @@ export default function Controls({ theme, handheld, onTheme, onHandheld }) {
         </button>
       )}
 
-      <a className="ctl ctl-saturn" href={profile.space} aria-label="Enter orbit: my journal, with a thought on every planet">
+      <a className="ctl ctl-saturn" href={profile.space} onClick={event => leaveForSpace(event, profile.space)} aria-label="Enter orbit: my journal, with a thought on every planet">
         <PixelIcon name="saturn" size={1.5} />
         <span className="ctl-tip" aria-hidden="true">enter orbit</span>
       </a>

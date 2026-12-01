@@ -1960,3 +1960,21 @@ main > section + section {
     animation: none;
   }
 }
+
+/* ---------- leaving for /space: the page sinks to black, the colour the journal opens on ---------- */
+
+html[data-leaving] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: #000;
+  pointer-events: none;
+  animation: leave-to-black 380ms ease-in 100ms both;
+}
+
+@keyframes leave-to-black {
+  from {
+    opacity: 0;
+  }
+}

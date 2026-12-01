@@ -2,9 +2,9 @@
 // streaks while you hover it, and goes to full warp for a moment when you launch.
 import { useEffect, useRef } from 'react'
 import PixelIcon from '../cartridge/PixelIcon.jsx'
+import { leaveForSpace } from '../cartridge/leaveForSpace.js'
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
-const LAUNCH_MS = 480
 // How hard each state pushes the stars: drifting, hovered, launching.
 const WARP = { idle: 0, hover: 0.08, launch: 1 }
 
@@ -104,13 +104,11 @@ export default function OrbitCard({ href }) {
     if (!cardRef.current.hasAttribute('data-launch')) warpRef.current = WARP[state]
   }
 
+  // The stars go to full warp while the page sinks to black around them.
   const launch = (event) => {
-    // New-tab and modified clicks go straight through; so does everything without motion.
-    if (reducedMotion || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    event.preventDefault()
+    if (!leaveForSpace(event, href)) return
     warpRef.current = WARP.launch
     cardRef.current.setAttribute('data-launch', '')
-    setTimeout(() => location.assign(href), LAUNCH_MS)
   }
 
   return (
