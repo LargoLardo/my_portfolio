@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import './space.css'
-import { makePlanetSurfaceMaterial, makePlanetGeometry, makePlanetCloudMaterial, makePlanetPortrait, makeParticleTexture, makeRingTexture, makeAtmosphereMaterial, makeFlameMaterial, skyElevationBrightness, withSkyBrightness } from './spaceMaterials.js'
+import { makePlanetSurfaceMaterial, makePlanetGeometry, makePlanetCloudMaterial, makePlanetPortrait, makeParticleTexture, makeRingTexture, makeScatteringAtmosphereMaterial, makeFlameMaterial, skyElevationBrightness, withSkyBrightness, bakeNebulaSky, makeHorizonGlowMaterial } from './spaceMaterials.js'
+import { createCampAmbience, createDistantSun } from './spaceAmbience.js'
 import { createSpaceTextures } from './spaceTextures.js'
 import { createPlanetOrbit } from './spaceOrbit.js'
 import { createComet } from './spaceComet.js'
@@ -175,6 +176,24 @@ const DISCOVERIES = [
     radius: 2.55,
     palette: ['#261407', '#70411e', '#d1883e', '#ffe0a3'],
     planetStyle: { bands: true, spots: 6 },
+    body: [
+      'Placeholder entry. Write the thought out here: what you noticed, and when it first occurred to you.',
+      'A second paragraph for how it changed the way you see things, or what you still have not worked out.',
+    ],
+    tags: ['Date TBD', 'Theme TBD'],
+  },
+  {
+    id: 'entry-09',
+    signal: 'restless bloom',
+    world: 'Mutant Bloom',
+    title: 'Untitled thought 09',
+    subtitle: 'The thought in one line goes here',
+    color: '#b8ef6a',
+    hex: 0xb8ef6a,
+    position: [72, 34, -20],
+    radius: 2.4,
+    palette: ['#0e160b', '#2c4220', '#64843a', '#bccf8e'],
+    planetStyle: { spots: 4 },
     body: [
       'Placeholder entry. Write the thought out here: what you noticed, and when it first occurred to you.',
       'A second paragraph for how it changed the way you see things, or what you still have not worked out.',
@@ -696,8 +715,10 @@ export default function App() {
     const textures = createSpaceTextures()
     let cancelled = false
     const scene = new THREE.Scene()
-    scene.background = new THREE.Color(0x000102)
+    const nebulaSky = bakeNebulaSky(renderer)
+    scene.background = nebulaSky.texture
     scene.fog = new THREE.FogExp2(0x000102, 0.12)
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(900, 48, 24), makeHorizonGlowMaterial()))
 
     const camera = new THREE.PerspectiveCamera(68, initialWidth / initialHeight, 0.05, 3500)
     camera.position.set(0, EYE_HEIGHT, 4.15)
@@ -1290,6 +1311,10 @@ export default function App() {
       }),
     )
     campfire.add(sparks)
+    const ambience = createCampAmbience(particleTexture, terrainHeight)
+    scene.add(ambience.group)
+    const sun = createDistantSun(particleTexture, sunlight.position)
+    scene.add(sun.group)
 
     const planetMeshes = []
     const planetDecorRings = []
@@ -1317,8 +1342,8 @@ export default function App() {
       planetMeshes.push(planet)
 
       const atmosphere = new THREE.Mesh(
-        new THREE.SphereGeometry(discovery.radius * 1.025, 48, 32),
-        withSkyBrightness(makeAtmosphereMaterial(discovery.hex), skyBrightness),
+        new THREE.SphereGeometry(discovery.radius * 1.06, 64, 40),
+        withSkyBrightness(makeScatteringAtmosphereMaterial(discovery.hex), skyBrightness),
       )
       atmosphere.position.copy(planet.position)
       skyGroup.add(atmosphere)
@@ -1448,7 +1473,7 @@ export default function App() {
     }
 
     const orbit = createPlanetOrbit(camera, setOrbitPhase, planetMeshes)
-    const campObjects = scene.children.filter(object => !object.isLight && ![skyGroup, stars, anchorStars, comet.group].includes(object))
+    const campObjects = scene.children.filter(object => !object.isLight && ![skyGroup, stars, anchorStars, comet.group, sun.group].includes(object))
     const frameOffset = new THREE.Vector2()
     const projected = new THREE.Vector3()
     const anchorNormal = new THREE.Vector3()
@@ -1878,7 +1903,7 @@ export default function App() {
       const firePulse = reducedMotion ? 0.85 : 0.85 + Math.sin(elapsed * 4.1) * 0.08 + Math.sin(elapsed * 7.7) * 0.035
       const scopeAmount = scopeActiveRef.current ? 1 : 0
 
-      ambient.intensity = 0.025 + ignition * 0.01
+      ambient.intensity = 0.05 + ignition * 0.015
       fireLight.intensity = ignition * (10.5 + firePulse * 2.2)
       lowGlow.intensity = ignition * (0.55 + firePulse * 0.3)
       coalMaterial.emissiveIntensity = ignition * (0.5 + firePulse * 0.3)
@@ -2002,6 +2027,8 @@ export default function App() {
       camera.updateMatrixWorld()
 
       stars.position.copy(camera.position)
+      sun.follow(camera)
+      ambience.update(reducedMotion ? 0 : elapsed, dt, ignition, renderer.domElement.height / 2, reducedMotion)
       anchorStars.position.copy(camera.position)
       comet.update(elapsed, dt, camera, reducedMotion)
       waveAge += dt
@@ -2122,7 +2149,7 @@ export default function App() {
         if (!reducedMotion) planet.rotation.y += dt * (0.012 + index * 0.002)
         const atmosphere = planet.userData.atmosphere
         atmosphere.scale.copy(planet.scale)
-        atmosphere.material.uniforms.opacity.value = THREE.MathUtils.lerp(atmosphere.material.uniforms.opacity.value, (inspecting ? 0.32 : scopeAmount ? 0.3 : planet.userData.discovered ? 0.12 : 0.06) + Math.min(0.06, burstGlow * 0.02) * scopeAmount, blend)
+        atmosphere.material.uniforms.opacity.value = THREE.MathUtils.lerp(atmosphere.material.uniforms.opacity.value, (inspecting ? 0.55 : scopeAmount ? 0.4 : planet.userData.discovered ? 0.16 : 0.08) + Math.min(0.06, burstGlow * 0.02) * scopeAmount, blend)
         const decorRing = planetDecorRings[index]
         if (decorRing) {
           decorRing.scale.copy(planet.scale)
@@ -2253,6 +2280,7 @@ export default function App() {
       if (mount.contains(renderer.domElement)) {
         mount.removeChild(renderer.domElement)
       }
+      nebulaSky.dispose()
       disposeScene(scene, renderer)
     }
   }, [closeDiscovery, revealDiscovery, setScopeActive])
