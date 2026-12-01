@@ -9,14 +9,14 @@ const MAX_LENGTH = 500
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 const email = links.find(link => link.label === 'Email').href
 
-// Types a line out a character at a time once `start` turns on; screen readers get it whole.
-function TypedLine({ text, start }) {
+// Types a line out a character at a time, `delay` ms after `start` turns on; screen readers get it whole.
+function TypedLine({ text, start, delay = 200 }) {
   const [count, setCount] = useState(reducedMotion ? text.length : 0)
   useEffect(() => {
     if (!start || count >= text.length) return
-    const timer = setTimeout(() => setCount(value => value + 1), count === 0 ? 200 : 22)
+    const timer = setTimeout(() => setCount(value => value + 1), count === 0 ? delay : 22)
     return () => clearTimeout(timer)
-  }, [start, count, text])
+  }, [start, count, text, delay])
   return (
     <>
       <span className="sr-only">{text}</span>
@@ -102,7 +102,7 @@ export default function HeroTerminal({ tagline, start }) {
   return (
     <>
       <p className="hero-tagline">
-        <span className="caret" aria-hidden="true">&gt;</span> <TypedLine text={tagline} start={start} />
+        <span className="caret" aria-hidden="true">&gt;</span> <TypedLine text={tagline} start={start} delay={520} />
         {['hidden', 'invite'].includes(stage) && <Cursor />}
       </p>
 
