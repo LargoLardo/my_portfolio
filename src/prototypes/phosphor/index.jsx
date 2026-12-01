@@ -322,7 +322,7 @@ export default function Phosphor() {
     { id: 'github', group: 'link', icon: '↗', label: 'Open GitHub', keywords: profile.handle, run: () => open(github.href, '_blank', 'noopener') },
     { id: 'linkedin', group: 'link', icon: '↗', label: 'Open LinkedIn', run: () => open(linkedin.href, '_blank', 'noopener') },
     { id: 'email', group: 'link', icon: '@', label: 'Write an email', keywords: email.value, run: () => { location.href = email.href } },
-    { id: 'space', group: 'link', icon: '◍', label: 'Enter orbit', keywords: 'space /space immersive saturn', run: () => { location.href = profile.space } },
+    { id: 'space', group: 'link', icon: '◍', label: 'Enter orbit', keywords: 'space /space journal thoughts saturn', run: () => { location.href = profile.space } },
   ]
 
   const onShortcut = useEffectEvent((event) => {
@@ -447,14 +447,14 @@ export default function Phosphor() {
               </div>
             </Tile>
 
-            <Tile as="a" className="t-space" href={profile.space} aria-label="Enter orbit: the immersive space version of this portfolio">
+            <Tile as="a" className="t-space" href={profile.space} aria-label="Enter orbit: my journal, with a thought on every planet">
               <span className="saturn" aria-hidden="true">
                 <span className="saturn-ring" />
                 <span className="saturn-planet" />
               </span>
               <span className="space-copy">
                 <span className="space-title">enter orbit</span>
-                <span className="space-sub">the immersive version <span aria-hidden="true">→</span></span>
+                <span className="space-sub">my journal <span aria-hidden="true">→</span></span>
               </span>
             </Tile>
           </div>

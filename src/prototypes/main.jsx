@@ -1,5 +1,5 @@
 // Entry for design prototypes. `VITE_PROTO=<folder> vite` serves src/prototypes/<folder>/index.jsx
-// at every path except /space, which keeps the immersive page.
+// at every path except /space, which keeps the journal in orbit.
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 

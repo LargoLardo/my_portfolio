@@ -1,4 +1,4 @@
-// The way out to the immersive page. A pixel starfield drifts behind the card, stretches into warp
+// The way out to the journal in orbit. A pixel starfield drifts behind the card, stretches into warp
 // streaks while you hover it, and goes to full warp for a moment when you launch.
 import { useEffect, useRef } from 'react'
 import PixelIcon from '../cartridge/PixelIcon.jsx'
@@ -129,7 +129,7 @@ export default function OrbitCard({ href }) {
       <PixelIcon name="saturn" size={3} className="orbit-planet" />
       <span>
         <span className="orbit-title">enter orbit</span>
-        <span className="orbit-detail">the immersive, space-bound version of this site</span>
+        <span className="orbit-detail">my journal, with a thought on every planet</span>
       </span>
       <PixelIcon name="arrow" size={2} className="orbit-arrow" />
     </a>

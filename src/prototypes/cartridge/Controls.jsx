@@ -5,7 +5,7 @@ import PixelIcon from './PixelIcon.jsx'
 const socialIcons = { Email: 'mail', GitHub: 'github', LinkedIn: 'linkedin' }
 
 // Top-right cluster: a socials pill that unfolds into icons, the theme toggle, the handheld
-// toggle (when the page has one), and a pixel Saturn that leaves for the immersive page.
+// toggle (when the page has one), and a pixel Saturn that leaves for the journal in orbit.
 export default function Controls({ theme, handheld, onTheme, onHandheld }) {
   const [open, setOpen] = useState(false)
   const socialRef = useRef(null)
@@ -81,7 +81,7 @@ export default function Controls({ theme, handheld, onTheme, onHandheld }) {
         </button>
       )}
 
-      <a className="ctl ctl-saturn" href={profile.space} aria-label="Enter orbit: the immersive space portfolio">
+      <a className="ctl ctl-saturn" href={profile.space} aria-label="Enter orbit: my journal, with a thought on every planet">
         <PixelIcon name="saturn" size={1.5} />
         <span className="ctl-tip" aria-hidden="true">enter orbit</span>
       </a>

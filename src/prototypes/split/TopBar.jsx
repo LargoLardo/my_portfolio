@@ -108,7 +108,7 @@ export default function TopBar() {
           href={profile.space}
           icon={<PixelIcon map={SATURN} palette={SATURN_PALETTE} scale={1.25} />}
           label="enter orbit"
-          aria-label="Enter orbit: the 3D version of this site"
+          aria-label="Enter orbit: my journal, with a thought on every planet"
         />
       </nav>
     </header>

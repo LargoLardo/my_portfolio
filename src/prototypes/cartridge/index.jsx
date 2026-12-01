@@ -396,7 +396,7 @@ export default function Cartridge() {
               <PixelIcon name="saturn" size={3} />
               <span>
                 <span className="orbit-title">enter orbit</span>
-                <span className="orbit-detail">the immersive, space-bound version of this site</span>
+                <span className="orbit-detail">my journal, with a thought on every planet</span>
               </span>
               <PixelIcon name="arrow" size={2} className="orbit-arrow" />
             </a>
