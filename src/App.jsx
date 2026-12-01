@@ -22,7 +22,6 @@ const SIGN_READ_DISTANCE = 6.5
 const PHONOGRAPH_INTERACT_DISTANCE = 6.5
 const SCOPE_AUTO_OPEN_DURATION = 0.85
 const MUSIC_FADE_SECONDS = 5
-const UPLINK_MESSAGE = 'ESTABLISHING UPLINK'
 const RECORD_X = 1.7
 const RECORD_Z = -1.6
 
@@ -609,9 +608,9 @@ export default function App() {
   const [activeDiscovery, setActiveDiscovery] = useState(null)
   const [discoveryClosing, setDiscoveryClosing] = useState(false)
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  // The scene stays dark while it warms up, then lifts as soon as its first frame is drawn.
   const [sceneReady, setSceneReady] = useState(false)
-  const [introFinished, setIntroFinished] = useState(false)
-  const ignited = sceneReady && introFinished
+  const ignited = sceneReady
   const [readSignAvailable, setReadSignAvailable] = useState(false)
   const readSignAvailableRef = useRef(false)
   const [signPanelOpen, setSignPanelOpen] = useState(false)
@@ -666,12 +665,6 @@ export default function App() {
   const closeDiscovery = useCallback(() => {
     orbitTargetRef.current = null
     setDiscoveryClosing(true)
-  }, [])
-
-  useEffect(() => {
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const timer = setTimeout(() => setIntroFinished(true), reducedMotion ? 500 : 2510)
-    return () => clearTimeout(timer)
   }, [])
 
   useEffect(() => {
@@ -1525,8 +1518,9 @@ export default function App() {
     let displayedProgress = 0
     let displayedProximity = 0
     let hasStartedIntro = false
-    const startTime = performance.now()
-    let lastTime = startTime
+    // Both restart on the first drawn frame, so the fire kindles as the dark lifts, not behind it.
+    let startTime = 0
+    let lastTime = 0
     let raf = 0
 
     const setFocus = (id) => {
@@ -1896,6 +1890,7 @@ export default function App() {
 
     const tick = (time) => {
       raf = requestAnimationFrame(tick)
+      if (!hasStartedIntro) startTime = lastTime = time
       const elapsed = (time - startTime) * 0.001
       const dt = Math.min(0.04, (time - lastTime) * 0.001)
       lastTime = time
@@ -2218,7 +2213,7 @@ export default function App() {
         await new Promise(resolve => setTimeout(resolve, 0))
         if (cancelled) return
       }
-      // Upload every companion's geometry, textures and shaders behind the intro.
+      // Upload every companion's geometry, textures and shaders while the scene is still dark.
       // A tiny offscreen render also prepares planets outside the camera's view.
       const preloadTarget = new THREE.WebGLRenderTarget(1, 1)
       const companionCulling = new Map()
@@ -2298,9 +2293,6 @@ export default function App() {
       <div ref={mountRef} className="scene-mount" inert={!ignited} tabIndex={0} role="region" aria-label={orbitPhase === 'ground' ? 'Space exploration. Drag to look, use W A S D to move, and hold Space to scan. Use Journal to browse with a keyboard.' : 'Planetary orbit. Drag or use arrow keys to orbit. Press Escape to return to camp.'} />
 
       <div className="darkness" aria-hidden="true" />
-      <div className="boot-title" aria-hidden="true" style={{ '--boot-characters': UPLINK_MESSAGE.length }}>
-        <span className="boot-text">{UPLINK_MESSAGE}</span><span className="boot-cursor" />
-      </div>
       <div className="vignette" aria-hidden="true" />
 
       <div ref={cursorRef} className={`reticle ${cursorPrompt ? 'is-showing-prompt' : ''}`} aria-hidden="true">

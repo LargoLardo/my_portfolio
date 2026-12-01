@@ -11,6 +11,10 @@
     <meta name="twitter:image" content="/og-pixel.png" />
     <title>Logan Zhao</title>
     <link id="site-favicon" rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <script>
+      // /space opens on black before any style or script loads, so the way in never flashes white.
+      if (location.pathname === '/space') document.documentElement.style.background = '#000'
+    </script>
   </head>
   <body>
     <div id="root"></div>
