@@ -31,6 +31,9 @@ function seed(pattern) {
 }
 
 const pad = (value, length) => String(value).padStart(length, '0')
+const writeGeneration = (span, at) => {
+  if (span) span.textContent = pad(at, 4)
+}
 
 // The sidebar's pocket Life board. The intro board docks into its screen and hands over its cells
 // (`adopt`), and takes them back when it undocks (`snapshot`). It only steps while `live`.
@@ -38,19 +41,22 @@ export default function LifePlayer({ ref, palette, live, className = '' }) {
   const canvasRef = useRef(null)
   const boardRef = useRef(null)
   if (boardRef.current === null) {
-    boardRef.current = { cells: new Uint8Array(SIZE * SIZE), levels: new Float32Array(SIZE * SIZE), generation: 0, trackStart: 0 }
+    boardRef.current = { cells: new Uint8Array(SIZE * SIZE), levels: new Float32Array(SIZE * SIZE), generation: 0, trackStart: 0, dirty: true }
   }
+  // The generation counter ticks many times a second while the page scrolls, so it's written
+  // straight into its span rather than re-rendering the player.
+  const generationRef = useRef(null)
+  const showGeneration = at => writeGeneration(generationRef.current, at)
   const coloursRef = useRef({ on: '#53d66f', off: 'rgba(255,255,255,0.05)' })
   const controlRef = useRef({})
   const [track, setTrack] = useState(0)
-  const [generation, setGeneration] = useState(0)
   const [running, setRunning] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches)
 
   const load = (index) => {
     const next = (index + patterns.length) % patterns.length
     Object.assign(boardRef.current, { cells: seed(patterns[next]), generation: 0, trackStart: 0 })
     setTrack(next)
-    setGeneration(0)
+    showGeneration(0)
   }
 
   useImperativeHandle(ref, () => ({
@@ -58,8 +64,8 @@ export default function LifePlayer({ ref, palette, live, className = '' }) {
       return canvasRef.current
     },
     adopt({ cells, levels, generation: at }) {
-      Object.assign(boardRef.current, { cells, levels, generation: at, trackStart: at })
-      setGeneration(at)
+      Object.assign(boardRef.current, { cells, levels, generation: at, trackStart: at, dirty: true })
+      showGeneration(at)
     },
     snapshot() {
       const { cells, levels, generation: at } = boardRef.current
@@ -83,7 +89,10 @@ export default function LifePlayer({ ref, palette, live, className = '' }) {
   useEffect(() => {
     const style = getComputedStyle(canvasRef.current)
     coloursRef.current = { on: style.getPropertyValue('--screen-on').trim(), off: style.getPropertyValue('--screen-off').trim() }
+    boardRef.current.dirty = true
   }, [palette])
+
+  useEffect(() => writeGeneration(generationRef.current, boardRef.current.generation), [])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -108,25 +117,33 @@ export default function LifePlayer({ ref, palette, live, className = '' }) {
         lastStep = time
         board.cells = nextGeneration(board.cells, SIZE, SIZE)
         board.generation += 1
-        setGeneration(board.generation)
+        writeGeneration(generationRef.current, board.generation)
         if (board.generation - board.trackStart >= TRACK_LENGTH) loadTrack(current + 1)
       }
+      frame = visible ? requestAnimationFrame(draw) : 0
+      const { cells, levels } = board
+      // Cells fade towards their state; once every one has arrived there's nothing new to draw.
+      let moving = board.dirty
+      for (let i = 0; i < cells.length; i += 1) {
+        if (levels[i] === cells[i]) continue
+        const level = damp(levels[i], cells[i], 0.32)
+        levels[i] = Math.abs(cells[i] - level) < 0.004 ? cells[i] : level
+        moving = true
+      }
+      if (!moving) return
+      board.dirty = false
+      // Two passes, one colour each: setting the fill colour is what costs, not the squares.
       context.clearRect(0, 0, SIZE * CELL, SIZE * CELL)
-      for (let i = 0; i < board.cells.length; i += 1) {
-        const level = damp(board.levels[i], board.cells[i], 0.32)
-        board.levels[i] = level
-        const x = (i % SIZE) * CELL
-        const y = Math.floor(i / SIZE) * CELL
-        context.globalAlpha = 1
-        context.fillStyle = coloursRef.current.off
-        context.fillRect(x + 1, y + 1, CELL - 1, CELL - 1)
-        if (level < 0.02) continue
-        context.globalAlpha = level
-        context.fillStyle = coloursRef.current.on
-        context.fillRect(x + 1, y + 1, CELL - 1, CELL - 1)
+      context.globalAlpha = 1
+      context.fillStyle = coloursRef.current.off
+      for (let i = 0; i < cells.length; i += 1) context.fillRect((i % SIZE) * CELL + 1, Math.floor(i / SIZE) * CELL + 1, CELL - 1, CELL - 1)
+      context.fillStyle = coloursRef.current.on
+      for (let i = 0; i < cells.length; i += 1) {
+        if (levels[i] < 0.02) continue
+        context.globalAlpha = levels[i]
+        context.fillRect((i % SIZE) * CELL + 1, Math.floor(i / SIZE) * CELL + 1, CELL - 1, CELL - 1)
       }
       context.globalAlpha = 1
-      frame = visible ? requestAnimationFrame(draw) : 0
     }
 
     // Only animate while the screen is on screen (the mobile drawer hides it off-canvas).
@@ -186,7 +203,7 @@ export default function LifePlayer({ ref, palette, live, className = '' }) {
         </button>
         <button type="button" onClick={() => load(track + 1)} aria-label="Next pattern"><PixelIcon name="next" size={1.5} /></button>
       </div>
-      <div className="lp-gen"><span>gen</span><span>{pad(generation, 4)}</span></div>
+      <div className="lp-gen"><span>gen</span><span ref={generationRef} /></div>
     </section>
   )
 }

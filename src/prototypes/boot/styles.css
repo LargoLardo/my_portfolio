@@ -233,25 +233,11 @@ html[data-booting] {
   opacity: clamp(0, calc((1 - var(--p)) * 5), 1);
 }
 
-/* ---------- the page arrives as the board lands ---------- */
-
-/* The page waits until the board is nearly home, so the shrinking board never sits half over the text. */
-.boot {
-  --in-early: clamp(0, calc((var(--dock, 1) - 0.7) * 3.4), 1);
-  --in-late: clamp(0, calc((var(--dock, 1) - 0.8) * 5.1), 1);
-}
+/* ---------- the page arrives as the board lands (its fade is BootScreen's fadePage) ---------- */
 
 /* One screen of scroll docks the board; it ends with the page's first section at its resting place. */
 .boot-track {
   height: 100svh;
-}
-
-.boot main {
-  opacity: var(--in-early);
-}
-
-.boot :is(.sidebar, .controls, .mobile-bar) {
-  opacity: var(--in-late);
 }
 
 :root:not([data-docked]) .boot :is(.controls, .mobile-bar) {

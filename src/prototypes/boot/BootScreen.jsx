@@ -21,6 +21,17 @@ const lerp = (from, to, amount) => from + (to - from) * amount
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 const smoothstep = t => t * t * (3 - 2 * t)
 
+// The page fades in as the board lands, waiting until it's nearly home so the shrinking board never
+// sits half over the text, with the sidebar and controls last. It's set on just these elements: a
+// variable on the root would restyle the whole page on every frame of the scroll.
+const FADES = [['.boot main', 0.7, 3.4], ['.boot :is(.sidebar, .controls, .mobile-bar)', 0.8, 5.1]]
+function fadePage(eased) {
+  for (const [selector, from, rate] of FADES) {
+    const opacity = clamp((eased - from) * rate, 0, 1)
+    for (const element of document.querySelectorAll(selector)) element.style.opacity = opacity === 1 ? '' : opacity.toFixed(3)
+  }
+}
+
 // A glider heading down and to the right, as [x, y] offsets; flipping an axis turns it.
 const GLIDER = [[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]]
 // How long a launched glider is escorted (see `guard`), in generations: about four seconds of travel.
@@ -240,9 +251,9 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
         frameElement.style.width = `${rect.width}px`
         frameElement.style.height = `${rect.height}px`
         frameElement.style.borderRadius = `${radius}px`
+        // The title fades on this as you start scrolling.
         overlay.style.setProperty('--p', eased.toFixed(4))
-        // The title fades on this as you start scrolling; the page around the board fades in on it as it lands.
-        root.style.setProperty('--dock', eased.toFixed(4))
+        fadePage(eased)
       }
       if (progress === 1 && !docked) dock()
       else if (progress < 1 && docked) undock()
@@ -311,7 +322,7 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
     return () => {
       cancelAnimationFrame(animation)
       removeEventListener('resize', resize)
-      root.style.removeProperty('--dock')
+      fadePage(1)
       root.removeAttribute('data-docked')
       root.removeAttribute('data-booted')
     }
