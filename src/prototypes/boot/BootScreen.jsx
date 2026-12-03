@@ -500,8 +500,9 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
     }
 
     // Takes the scroll over and runs it along `path` (ms → position) for `duration` ms, then holds
-    // the hero for the rest of the gesture.
-    const run = (kind, duration, path) => {
+    // the hero for the rest of the gesture. `lead` starts it that far in, so a wheel step it cancelled
+    // still moves the page on the frame it was due, rather than that frame standing still.
+    const run = (kind, duration, path, lead = 0) => {
       state = kind
       fresh = false
       pace = Math.abs(lastDelta)
@@ -511,7 +512,7 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
       cancelAnimationFrame(frame)
       let begun = null
       const step = (time) => {
-        begun ??= time
+        begun ??= time - Math.min(lead, duration)
         const t = Math.min(duration, time - begun)
         hold(path(t))
         if (t < duration) frame = requestAnimationFrame(step)
@@ -520,13 +521,17 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
       }
       frame = requestAnimationFrame(step)
     }
+    // How far into a takeover to start: about the time the event it replaces would have covered. A
+    // scroll event's step has already happened, and so has an uncancelable wheel event's.
+    const leadFor = (event, incoming) => (event.type === 'wheel' && event.cancelable ? clamp(Math.abs(lastDelta) / Math.max(incoming, 0.01), 0, 34) : 0)
     // Down from the intro: carry on at the scroll's speed and ease to a stop on the hero.
-    const land = (incoming, line) => {
+    const land = (event, line) => {
+      const incoming = speed(1)
       const from = scrollY
       const duration = clamp((3 * (line - from)) / Math.max(incoming, 0.01), 140, 420)
-      run('land', duration, t => from + (line - from) * easeOut(t / duration))
+      run('land', duration, t => from + (line - from) * easeOut(t / duration), leadFor(event, incoming))
     }
-    const bounce = (incoming, line) => {
+    const bounce = (event, incoming, line) => {
       armed = false
       pull = 0
       const depth = lerp(BOUNCE_MIN, BOUNCE_MAX, clamp((incoming - SLOW) / (FAST - SLOW), 0, 1))
@@ -539,7 +544,7 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
         if (t < out) return from + (peak - from) * easeOut(t / out)
         const u = (t - out) / BOUNCE_BACK_MS
         return peak + (line - peak) * (u < 0.5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2)
-      })
+      }, out ? leadFor(event, incoming) : 0)
     }
     // A scroll up has reached the hero (or, starting on it, has run long enough to judge).
     const arrive = (event, line) => {
@@ -547,7 +552,7 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
       const incoming = speed(-1)
       if (incoming < SLOW) return stop(event, line)
       if (event.cancelable) event.preventDefault()
-      bounce(incoming, line)
+      bounce(event, incoming, line)
     }
 
     const onWheel = (event) => {
@@ -594,7 +599,7 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
           holdOn()
         } else if (next > line || line - scrollY <= speed(1) * LAND_LEAD) {
           if (event.cancelable) event.preventDefault()
-          land(speed(1), line)
+          land(event, line)
         }
       } else if (delta < 0 && scrollY >= line - 1 && next < line) {
         // Up into the hero, or up from it.
@@ -622,7 +627,7 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
             if (scrollY >= line) {
               hold(line)
               holdOn()
-            } else if (line - scrollY <= speed(1) * LAND_LEAD) land(speed(1), line)
+            } else if (line - scrollY <= speed(1) * LAND_LEAD) land(event, line)
           } else if (wheelStart >= line - 1 && scrollY < lastY && lastY >= line && scrollY < line) {
             if (armed && !arrived) arrive(event, line)
             else if (pull < PULL) {

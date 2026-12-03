@@ -102,6 +102,8 @@ html[data-booting] {
   isolation: isolate;
   opacity: clamp(0, calc(1 - var(--p) * 4), 1);
   translate: 0 calc(var(--p) * -60px);
+  /* Its own layer, so the fade and lift don't re-raster all that glow every frame. */
+  will-change: opacity, translate;
 }
 
 /* A soft dark pool under the whole title, so the board settles down behind it. */

@@ -3,7 +3,7 @@
 // intro is cartridge's layout, reusing its components and styles.
 import '../cartridge/styles.css'
 import './styles.css'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { startTransition, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { education, experience, links, profile, projects } from '../../content.js'
 import Controls from '../cartridge/Controls.jsx'
@@ -250,7 +250,14 @@ export default function Boot() {
     <div className="cartridge boot">
       <a className="skip-link" href="#me">skip to content</a>
 
-      <BootScreen trackRef={trackRef} playerRef={playerRef} reducedMotion={reducedMotion} onDock={setDocked} onBoot={() => setBooted(true)} />
+      {/* These re-render the whole page mid-transition; as transitions React can spread that over frames. */}
+      <BootScreen
+        trackRef={trackRef}
+        playerRef={playerRef}
+        reducedMotion={reducedMotion}
+        onDock={value => startTransition(() => setDocked(value))}
+        onBoot={() => startTransition(() => setBooted(true))}
+      />
 
       <div className="mobile-bar">
         <button
