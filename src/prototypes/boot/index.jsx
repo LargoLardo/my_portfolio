@@ -301,7 +301,7 @@ export default function Boot() {
                 Systems Design Engineering @UWaterloo
               </a>
             </p>
-            <HeroTerminal tagline={profile.tagline.toLowerCase()} start={booted} />
+            <HeroTerminal start={booted} />
 
             <div className="about">
               <SectionHead label="me">

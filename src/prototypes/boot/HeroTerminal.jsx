@@ -1,10 +1,10 @@
-// The hero's terminal: the typed tagline, and a message prompt for visitors who have read to the
-// bottom of the page and come back up. One block cursor moves to wherever the terminal is at.
+// The hero's terminal. Its tagline asks for a message; clicking it opens a prompt on the next line
+// to type one into. One block cursor moves to wherever the terminal is at.
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { links } from '../../content.js'
 
-const QUESTION = 'wanna type me a msg? :)'
+const QUESTION = 'wanna shoot me a msg'
 const MAX_LENGTH = 500
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 const email = links.find(link => link.label === 'Email').href
@@ -27,38 +27,20 @@ function TypedLine({ text, start, delay = 200 }) {
 
 const Cursor = () => <span className="block-cursor" aria-hidden="true" />
 
-export default function HeroTerminal({ tagline, start }) {
-  // hidden → invite (the question) → typing → sending → sent, or failed (still editable).
-  const [stage, setStage] = useState('hidden')
+export default function HeroTerminal({ start }) {
+  // idle (the question) → typing → sending → sent, or failed (still editable). It opens any time.
+  const [stage, setStage] = useState('idle')
   const [text, setText] = useState('')
-  const blockRef = useRef(null)
   const inputRef = useRef(null)
   const questionRef = useRef(null)
 
-  // The question shows once the visitor has hit the bottom of the page and the hero is back in view.
-  useEffect(() => {
-    if (stage !== 'hidden') return
-    let sawBottom = false
-    let inView = false
-    const check = () => {
-      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 8) sawBottom = true
-      if (sawBottom && inView) setStage('invite')
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting
-      check()
-    }, { rootMargin: '0px 0px -15% 0px' })
-    observer.observe(blockRef.current)
-    addEventListener('scroll', check, { passive: true })
-    return () => {
-      observer.disconnect()
-      removeEventListener('scroll', check)
-    }
-  }, [stage])
-
   // Render the prompt before focusing it, inside the tap itself, so phones raise their keyboard.
+  // A sent message clears for the next one; one that failed stays, ready to retry.
   const open = () => {
-    flushSync(() => setStage('typing'))
+    flushSync(() => {
+      if (stage === 'sent') setText('')
+      if (stage === 'idle' || stage === 'sent') setStage('typing')
+    })
     inputRef.current.focus()
   }
 
@@ -66,7 +48,7 @@ export default function HeroTerminal({ tagline, start }) {
   const close = ({ refocus = false } = {}) => {
     flushSync(() => {
       setText('')
-      setStage('invite')
+      setStage('idle')
     })
     if (refocus) questionRef.current.focus()
   }
@@ -102,19 +84,15 @@ export default function HeroTerminal({ tagline, start }) {
   return (
     <>
       <p className="hero-tagline">
-        <span className="caret" aria-hidden="true">&gt;</span> <TypedLine text={tagline} start={start} delay={520} />
-        {['hidden', 'invite'].includes(stage) && <Cursor />}
+        <span className="caret" aria-hidden="true">&gt;</span>{' '}
+        <button type="button" className="msg-ask" ref={questionRef} onClick={open}>
+          <TypedLine text={QUESTION} start={start} delay={520} />
+          {stage === 'idle' && <Cursor />}
+        </button>
       </p>
 
-      <div className="hero-message" ref={blockRef} data-stage={stage}>
-        {stage === 'invite' && (
-          <button type="button" className="msg-question" ref={questionRef} onClick={open}>
-            <TypedLine text={QUESTION} start />
-          </button>
-        )}
-        {stage !== 'hidden' && stage !== 'invite' && <p className="msg-question">{QUESTION}</p>}
-
-        {stage !== 'hidden' && stage !== 'invite' && (
+      <div className="hero-message" data-stage={stage}>
+        {stage !== 'idle' && (
           <form className="msg-line" onSubmit={send}>
             <span className="caret" aria-hidden="true">&gt;</span>{' '}
             <span className="msg-text" aria-hidden="true">{text}</span>

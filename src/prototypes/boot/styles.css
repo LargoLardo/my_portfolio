@@ -325,9 +325,25 @@ html[data-booting] {
   translate: 0 0;
 }
 
-/* ---------- the message prompt: for visitors who read to the bottom and come back up ---------- */
+/* ---------- the message prompt: the tagline asks, and the next line takes the answer ---------- */
 
-/* The question's line is held from the start, so nothing below jumps when it types itself in. */
+/* The tagline is the question: click it, any time, to open the prompt. */
+.boot .msg-ask {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.boot .msg-ask:is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+
+/* The prompt's line is held from the start, so nothing below jumps when it opens. */
 .boot .hero-message {
   min-height: 25px;
   padding-top: 6px;
@@ -335,26 +351,12 @@ html[data-booting] {
   font: 14px/1.6 var(--font-pixel);
 }
 
-/* The question and the replies are the terminal's output: smaller, and lined up with the text after
-   each line's "> ". */
-.boot :is(.msg-question, .msg-status) {
-  display: block;
+/* The replies are the terminal's output: smaller, and lined up with the text after the "> ". */
+.boot .msg-status {
   margin: 0;
-  padding: 0 0 0 18px;
-  border: 0;
-  background: none;
+  padding-left: 18px;
   color: var(--muted);
   font: 12px/1.6 var(--font-pixel);
-  text-align: left;
-}
-
-.boot button.msg-question {
-  cursor: pointer;
-  transition: color 0.2s;
-}
-
-.boot button.msg-question:is(:hover, :focus-visible) {
-  color: var(--accent);
 }
 
 .boot .msg-status a {
