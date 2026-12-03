@@ -6,6 +6,10 @@ import { SIZE } from './LifePlayer.jsx'
 
 const STEP_MS = 150
 const DENSITY = 0.16
+// How far a fling up through the page may run past the hero into the intro, and how long it takes
+// to spring back.
+const OVERSHOOT = 96
+const REBOUND_MS = 420
 const lerp = (from, to, amount) => from + (to - from) * amount
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 const smoothstep = t => t * t * (3 - 2 * t)
@@ -363,12 +367,14 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
   // scroll comes to rest inside the track it carries on to the end it was heading for. A small nudge
   // falls back to where it came from instead, and a finger still on the screen holds it.
   //
-  // The end of the track (the hero, with the board docked) is a detent. Momentum stops there in both
-  // directions, so a flick down from the intro lands on the name instead of sailing past it, and a
-  // flick up through the page stops at the hero instead of falling back into the intro. Getting back
-  // into the intro takes a fresh scroll up from the hero, and a short pull before it gives.
+  // The end of the track (the hero, with the board docked) is a detent. A flick down from the intro
+  // stops on the name instead of sailing past it. A flick up through the page rebounds off the hero:
+  // it runs a little way into the intro against rising resistance, then springs back, and the rest of
+  // its momentum is spent. Getting into the intro takes a fresh scroll up from the hero, and a short
+  // pull before it gives.
   useEffect(() => {
     if (reducedMotion) return
+    const root = document.documentElement
     let timer = 0
     let lastY = scrollY
     let heading = 0
@@ -376,14 +382,21 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
     // Where the current wheel gesture (momentum included) or finger began.
     let wheelStart = null
     let lastWheel = -Infinity
+    let lastDelta = 0
     let pull = 0
     let touchStart = null
     // A fling from the page that crossed into the track; it goes back to the hero when it settles.
     let carried = false
+    // The rebound: 'over' while a fling runs past the hero, 'back' while it springs back, and 'spent'
+    // for whatever momentum that gesture still has.
+    let rebound = null
+    let reboundTimer = 0
+    let spring = 0
     const travel = () => trackRef.current?.offsetHeight ?? 0
+    const hold = (top) => scrollTo({ top, behavior: 'instant' })
 
     const settle = () => {
-      if (touching) return
+      if (touching || rebound === 'over' || rebound === 'back') return
       const line = travel()
       const fromPage = carried
       carried = false
@@ -397,36 +410,92 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
       clearTimeout(timer)
       timer = setTimeout(settle, 120)
     }
-    const hold = (line) => scrollTo({ top: line, behavior: 'instant' })
+
+    const unlock = () => {
+      root.style.overflow = ''
+      root.style.scrollbarGutter = ''
+    }
+    const springBack = () => {
+      if (rebound === 'back') return
+      clearTimeout(reboundTimer)
+      rebound = 'back'
+      pull = 0
+      // Browsers only let a page cancel the first wheel event of a swipe, so momentum can't always be
+      // stopped from script. With the overflow hidden for the spring, it has nothing left to scroll.
+      root.style.overflow = 'hidden'
+      root.style.scrollbarGutter = 'stable'
+      const from = scrollY
+      let begun = null
+      const step = (time) => {
+        begun ??= time
+        const t = Math.min(1, (time - begun) / REBOUND_MS)
+        hold(from + (travel() - from) * (1 - (1 - t) ** 3))
+        if (t < 1) spring = requestAnimationFrame(step)
+        else {
+          unlock()
+          rebound = 'spent'
+        }
+      }
+      spring = requestAnimationFrame(step)
+    }
 
     const onWheel = (event) => {
       const line = travel()
       if (line <= 0 || event.ctrlKey) return
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1
       const delta = event.deltaY * unit
-      // Wheel events closer together than this are one gesture, trackpad momentum included.
-      if (event.timeStamp - lastWheel > 220) {
+      const gap = event.timeStamp - lastWheel
+      // Wheel events closer together than 220ms are one gesture, trackpad momentum included. After a
+      // rebound, a swipe picking up speed out of the fading momentum is a new one too.
+      const swipe = rebound === 'spent' && Math.abs(delta) > Math.max(8, Math.abs(lastDelta) * 2)
+      if (gap > 220 || swipe) {
         wheelStart = scrollY
-        if (event.timeStamp - lastWheel > 600) pull = 0
+        if (gap > 600) pull = 0
+        if (rebound === 'spent') rebound = null
       }
       lastWheel = event.timeStamp
+      lastDelta = delta
       touchStart = null
       const next = scrollY + delta
+
+      if (rebound === 'back' || rebound === 'spent') {
+        // While it springs back, and for the rest of that gesture, the hero holds.
+        if (event.cancelable && (rebound === 'back' || (delta < 0 && next < line))) event.preventDefault()
+        return
+      }
+      if (rebound === 'over' || (delta < 0 && wheelStart > line + 1 && next < line)) {
+        // Up through the page and past the hero: run on against rising resistance, then spring back.
+        rebound = 'over'
+        clearTimeout(reboundTimer)
+        if (delta >= 0) return springBack()
+        const over = Math.max(0, line - scrollY)
+        if (event.cancelable) {
+          event.preventDefault()
+          const push = over > 0 ? -delta : line - next
+          hold(line - Math.min(OVERSHOOT, over + push * 0.4 * (1 - over / OVERSHOOT)))
+        }
+        // Momentum that can't be cancelled runs on freely; the scroll handler caps it at OVERSHOOT.
+        if (line - scrollY > OVERSHOOT * 0.85 || -delta < 4) springBack()
+        else reboundTimer = setTimeout(springBack, 90)
+        return
+      }
       if (delta > 0 && wheelStart < line - 1 && next > line) {
         // Down from the intro: stop on the hero; the rest of this gesture's momentum is spent.
         event.preventDefault()
         if (scrollY < line) hold(line)
-      } else if (delta < 0 && scrollY >= line - 1 && next < line) {
-        // Up through the page: stop at the hero. A gesture that starts there pulls before it gives.
-        if (wheelStart > line + 1 || (pull -= delta) < 140) {
-          event.preventDefault()
-          if (scrollY > line) hold(line)
-        }
+      } else if (delta < 0 && scrollY >= line - 1 && next < line && (pull -= delta) < 140) {
+        // Up from the hero itself: a short pull before it gives.
+        event.preventDefault()
+        if (scrollY > line) hold(line)
       }
     }
 
     const onScroll = () => {
       const line = travel()
+      if (rebound === 'over' && scrollY < line - OVERSHOOT) {
+        hold(line - OVERSHOOT)
+        springBack()
+      } else if (rebound === 'spent' && scrollY < line - 1) hold(line)
       // A finger lifted mid-flick: the fling gets the same detent as wheel momentum.
       if (!touching && touchStart !== null && line > 0) {
         if (touchStart < line - 1 && lastY < line && scrollY > line) hold(line)
@@ -442,6 +511,7 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
     const onTouchStart = () => {
       touching = true
       touchStart = scrollY
+      if (rebound === 'spent') rebound = null
       clearTimeout(timer)
     }
     const onTouchEnd = () => {
@@ -453,6 +523,9 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
     addEventListener('wheel', onWheel, { passive: false })
     return () => {
       clearTimeout(timer)
+      clearTimeout(reboundTimer)
+      cancelAnimationFrame(spring)
+      unlock()
       events.forEach(([type, listener]) => removeEventListener(type, listener))
       removeEventListener('wheel', onWheel)
     }
