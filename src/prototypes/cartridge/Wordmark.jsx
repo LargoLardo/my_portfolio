@@ -16,6 +16,8 @@ export default function Wordmark({ palette }) {
   const canvasRef = useRef(null)
   const coloursRef = useRef({ ink: '#f3f0e7', life: '#5fd67a', ghost: 'rgba(255,255,255,0.05)' })
   const controlsRef = useRef({})
+  // Restarts the draw loop, which stops once the letters have formed and every cell has settled.
+  const wakeRef = useRef(() => {})
 
   useEffect(() => {
     const style = getComputedStyle(canvasRef.current)
@@ -24,6 +26,7 @@ export default function Wordmark({ palette }) {
       life: style.getPropertyValue('--footer-life').trim(),
       ghost: style.getPropertyValue('--footer-ghost').trim(),
     }
+    wakeRef.current()
   }, [palette])
 
   useEffect(() => {
@@ -42,6 +45,12 @@ export default function Wordmark({ palette }) {
     let visible = false
     let size = 0
     let reformTimer = 0
+    let dirty = true
+
+    const wake = () => {
+      dirty = true
+      if (visible && !frame) frame = requestAnimationFrame(draw)
+    }
 
     const resize = () => {
       const ratio = Math.min(2, devicePixelRatio || 1)
@@ -49,6 +58,7 @@ export default function Wordmark({ palette }) {
       canvas.width = Math.round(canvas.clientWidth * ratio)
       canvas.height = Math.round(size * rows * ratio)
       context.setTransform(ratio, 0, 0, ratio, 0, 0)
+      wake()
     }
 
     const form = () => {
@@ -56,17 +66,19 @@ export default function Wordmark({ palette }) {
       if (reducedMotion) {
         cells = target.slice()
         mode = 'still'
-        return
+        return wake()
       }
       mode = 'forming'
       formedAt = performance.now()
       for (let i = 0; i < delays.length; i += 1) delays[i] = ((i % columns) / columns) * 650 + Math.random() * 200
+      wake()
     }
 
     const decay = () => {
       if (reducedMotion) return
       clearTimeout(reformTimer)
       mode = 'life'
+      wake()
     }
 
     const seedAt = (clientX, clientY) => {
@@ -94,24 +106,36 @@ export default function Wordmark({ palette }) {
         cells = nextGeneration(cells, columns, rows)
       }
 
+      // Cells fade towards their state. Formed and settled, there's nothing to draw until a hover, a
+      // tap, or a theme change wakes it.
+      let moving = dirty
+      dirty = false
+      for (let i = 0; i < cells.length; i += 1) {
+        if (levels[i] === cells[i]) continue
+        const level = damp(levels[i], cells[i], 0.3)
+        levels[i] = Math.abs(cells[i] - level) < 0.004 ? cells[i] : level
+        moving = true
+      }
+      frame = visible && (moving || mode !== 'still') ? requestAnimationFrame(draw) : 0
+      if (!moving) return
+
+      // One pass per colour: changing the fill colour is what costs, not the squares.
       const { ink, life, ghost } = coloursRef.current
       const gap = Math.max(1, size * 0.1)
+      const square = (i) => context.fillRect((i % columns) * size + gap / 2, Math.floor(i / columns) * size + gap / 2, size - gap, size - gap)
       context.clearRect(0, 0, canvas.width, canvas.height)
-      for (let i = 0; i < cells.length; i += 1) {
-        const level = damp(levels[i], cells[i], 0.3)
-        levels[i] = level
-        const x = (i % columns) * size
-        const y = Math.floor(i / columns) * size
-        context.globalAlpha = 1
-        context.fillStyle = ghost
-        context.fillRect(x + gap / 2, y + gap / 2, size - gap, size - gap)
-        if (level < 0.02) continue
-        context.globalAlpha = level
-        context.fillStyle = target[i] ? ink : life
-        context.fillRect(x + gap / 2, y + gap / 2, size - gap, size - gap)
+      context.globalAlpha = 1
+      context.fillStyle = ghost
+      for (let i = 0; i < cells.length; i += 1) square(i)
+      for (const [colour, letter] of [[ink, 1], [life, 0]]) {
+        context.fillStyle = colour
+        for (let i = 0; i < cells.length; i += 1) {
+          if (target[i] !== letter || levels[i] < 0.02) continue
+          context.globalAlpha = levels[i]
+          square(i)
+        }
       }
       context.globalAlpha = 1
-      frame = visible ? requestAnimationFrame(draw) : 0
     }
 
     controlsRef.current = {
@@ -132,14 +156,16 @@ export default function Wordmark({ palette }) {
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
       if (visible && mode === 'idle') form()
-      if (visible && !frame) frame = requestAnimationFrame(draw)
+      else wake()
     })
     observer.observe(canvas)
+    wakeRef.current = wake
     return () => {
       observer.disconnect()
       resizeObserver.disconnect()
       cancelAnimationFrame(frame)
       clearTimeout(reformTimer)
+      wakeRef.current = () => {}
     }
   }, [])
 
