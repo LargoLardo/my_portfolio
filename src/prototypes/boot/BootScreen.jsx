@@ -17,6 +17,11 @@ const BOUNCE_MAX = 96
 const BOUNCE_BACK_MS = 380
 // How far a scroll up from the hero pulls before it gives into the intro.
 const PULL = 140
+// The bounce is armed again once the page has been this far below the hero, or back in the intro.
+const REARM = 200
+// Scrolling down from the intro, the page takes over this many ms (at the scroll's speed) before the
+// hero, and brakes to a stop on it.
+const LAND_LEAD = 120
 const lerp = (from, to, amount) => from + (to - from) * amount
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 const smoothstep = t => t * t * (3 - 2 * t)
@@ -386,11 +391,13 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
   // falls back to where it came from instead, and a finger still on the screen holds it.
   //
   // The end of the track (the hero, with the board docked) is a detent. For the wheel and trackpad:
-  // - A flick down from the intro stops on the name instead of sailing past it.
-  // - A scroll up through the page that reaches the hero bounces off it, running a little way into
-  //   the intro, as far as its speed carries it, and springing back. A slow one just stops there.
-  // - Either way, whatever that scroll still has is spent on the hero. Scrolling up again from there
-  //   gets into the intro after a short pull.
+  // - A scroll down from the intro brakes into the hero. Near the end the page takes it over at its
+  //   own speed and eases it to a stop on the name, so it neither sails past nor gets cut off.
+  // - The first scroll up into the hero bounces off it, running a little way into the intro, as far
+  //   as its speed carries it, and springing back. A slow one just stops there. The bounce is armed
+  //   again by a trip back through the intro, or a little way down the page.
+  // - Whatever a scroll still has after the brake or the bounce is spent on the hero. Scrolling up
+  //   again from there gets into the intro after a short pull.
   // Browsers only let a page cancel the first wheel event of a swipe, so the rest of it, momentum
   // included, can't always be stopped from script. Holding the hero locks the page's overflow
   // instead, until the wheel goes quiet.
@@ -401,21 +408,24 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
     let lastY = scrollY
     let heading = 0
     let touching = false
-    // The current wheel gesture (momentum included): where it began, whether it has reached the hero
-    // yet, and its last stretch of input, which gives its speed.
+    // The current wheel gesture (momentum included): where and when it began, whether it has reached
+    // the hero yet, and its last stretch of input, which gives its speed.
     let wheelStart = null
+    let began = 0
     let arrived = false
     let recent = []
     let lastWheel = -Infinity
     let lastDelta = 0
     let pull = 0
+    // Whether the next scroll up into the hero bounces.
+    let armed = true
     let touchStart = null
     // A fling from the page that crossed into the track; it goes back to the hero when it settles.
     let carried = false
-    // 'bounce' while a scroll runs past the hero and springs back, 'held' for the rest of a gesture
-    // stopped on the hero.
+    // 'land' while a scroll down brakes into the hero, 'bounce' while one up runs past it and springs
+    // back, and 'held' for the rest of a gesture stopped on the hero.
     let state = null
-    // A new gesture began during the bounce, so it isn't held afterwards.
+    // A new gesture began during the landing or bounce, so it isn't held afterwards.
     let fresh = false
     // While the hero holds a gesture: the wheel's smoothed step, and the step it picked up again at
     // after its last pause, which is where fingers landing for a new swipe start from.
@@ -426,9 +436,10 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
     let release = 0
     const travel = () => trackRef.current?.offsetHeight ?? 0
     const hold = (top) => scrollTo({ top, behavior: 'instant' })
+    const easeOut = t => 1 - (1 - t) ** 3
 
     const settle = () => {
-      if (touching || state === 'bounce') return
+      if (touching || state === 'land' || state === 'bounce') return
       const line = travel()
       const fromPage = carried
       carried = false
@@ -481,51 +492,62 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
       }
       if (Math.abs(scrollY - line) > 0.5) hold(line)
     }
-    const speed = () => recent.reduce((sum, [, delta]) => sum - Math.min(0, delta), 0) / WHEEL_WINDOW
+    // The gesture's recent speed in px/ms, in the direction given (1 down, -1 up).
+    const speed = (direction) => {
+      if (!recent.length) return 0
+      const span = Math.min(WHEEL_WINDOW, lastWheel - recent[0][0] + 16)
+      return recent.reduce((sum, [, delta]) => sum + Math.max(0, delta * direction), 0) / span
+    }
 
-    const bounce = (incoming, line) => {
-      state = 'bounce'
+    // Takes the scroll over and runs it along `path` (ms → position) for `duration` ms, then holds
+    // the hero for the rest of the gesture.
+    const run = (kind, duration, path) => {
+      state = kind
       fresh = false
       pace = Math.abs(lastDelta)
       resumed = Infinity
-      pull = 0
       lock()
       clearTimeout(release)
+      cancelAnimationFrame(frame)
+      let begun = null
+      const step = (time) => {
+        begun ??= time
+        const t = Math.min(duration, time - begun)
+        hold(path(t))
+        if (t < duration) frame = requestAnimationFrame(step)
+        else if (fresh) letGo()
+        else holdOn()
+      }
+      frame = requestAnimationFrame(step)
+    }
+    // Down from the intro: carry on at the scroll's speed and ease to a stop on the hero.
+    const land = (incoming, line) => {
+      const from = scrollY
+      const duration = clamp((3 * (line - from)) / Math.max(incoming, 0.01), 140, 420)
+      run('land', duration, t => from + (line - from) * easeOut(t / duration))
+    }
+    const bounce = (incoming, line) => {
+      armed = false
+      pull = 0
       const depth = lerp(BOUNCE_MIN, BOUNCE_MAX, clamp((incoming - SLOW) / (FAST - SLOW), 0, 1))
       const from = scrollY
       // Momentum that already ran further than that before it was caught just comes back.
       const peak = Math.min(from, line - depth)
       // The way out starts at about the speed the scroll came in with, and eases to a stop.
       const out = peak < from ? clamp((3 * (from - peak)) / incoming, 80, 200) : 0
-      let begun = null
-      const step = (time) => {
-        begun ??= time
-        const t = time - begun
-        if (t < out) hold(from + (peak - from) * (1 - (1 - t / out) ** 3))
-        else {
-          const u = Math.min(1, (t - out) / BOUNCE_BACK_MS)
-          hold(peak + (line - peak) * (u < 0.5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2))
-          if (u === 1) {
-            if (fresh) letGo()
-            else holdOn()
-            return
-          }
-        }
-        frame = requestAnimationFrame(step)
-      }
-      frame = requestAnimationFrame(step)
+      run('bounce', out + BOUNCE_BACK_MS, (t) => {
+        if (t < out) return from + (peak - from) * easeOut(t / out)
+        const u = (t - out) / BOUNCE_BACK_MS
+        return peak + (line - peak) * (u < 0.5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2)
+      })
     }
-    // A scroll up through the page has reached the hero.
+    // A scroll up has reached the hero (or, starting on it, has run long enough to judge).
     const arrive = (event, line) => {
       arrived = true
-      const incoming = speed()
-      if (incoming < SLOW) {
-        pull = 0
-        stop(event, line)
-      } else {
-        if (event.cancelable) event.preventDefault()
-        bounce(incoming, line)
-      }
+      const incoming = speed(-1)
+      if (incoming < SLOW) return stop(event, line)
+      if (event.cancelable) event.preventDefault()
+      bounce(incoming, line)
     }
 
     const onWheel = (event) => {
@@ -549,11 +571,12 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
       touchStart = null
       if (gap > 220 || swipe) {
         wheelStart = scrollY
+        began = event.timeStamp
         arrived = false
         recent = []
         if (gap > 600) pull = 0
         if (state === 'held') letGo()
-        else if (state === 'bounce') fresh = true
+        else if (state !== null) fresh = true
       }
       recent.push([event.timeStamp, delta])
       while (event.timeStamp - recent[0][0] > WHEEL_WINDOW) recent.shift()
@@ -564,13 +587,24 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
         return
       }
       const next = scrollY + delta
-      if (delta < 0 && !arrived && wheelStart > line + 1 && next < line) arrive(event, line)
-      else if (delta > 0 && wheelStart < line - 1 && next > line) {
-        // Down from the intro: stop on the hero, and hold it for the rest of the gesture.
-        stop(event, line)
-        holdOn()
+      if (delta > 0 && wheelStart < line - 1) {
+        // Down from the intro: brake into the hero. Momentum that got past it first is brought back.
+        if (scrollY >= line) {
+          stop(event, line)
+          holdOn()
+        } else if (next > line || line - scrollY <= speed(1) * LAND_LEAD) {
+          if (event.cancelable) event.preventDefault()
+          land(speed(1), line)
+        }
       } else if (delta < 0 && scrollY >= line - 1 && next < line) {
-        // Up from the hero itself: a short pull before it gives.
+        // Up into the hero, or up from it.
+        if (armed && !arrived) {
+          // From a standstill on the hero, the swipe gets a moment to show its speed first.
+          const travelled = -recent.reduce((sum, [, step]) => sum + Math.min(0, step), 0)
+          if (scrollY > line + 1 || event.timeStamp - began > 60 || travelled > 24) arrive(event, line)
+          else stop(event, line)
+          return
+        }
         pull -= delta
         if (pull < PULL) stop(event, line)
         else if (locked) unlock()
@@ -580,9 +614,25 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
     const onScroll = (event) => {
       const line = travel()
       if (line > 0) {
-        // Momentum the page couldn't cancel can reach the hero before its wheel event does.
-        if (state === null && !arrived && wheelStart > line + 1 && lastY >= line && scrollY < line && event.timeStamp - lastWheel < 220) arrive(event, line)
-        else if ((state === 'held' || (state === null && locked)) && Math.abs(scrollY - line) > 0.5) hold(line)
+        if (scrollY < line - BOUNCE_MAX - 4 || scrollY > line + REARM) armed = true
+        // Momentum the page couldn't cancel can get ahead of its wheel events. (Under 100ms since the
+        // wheel, so the smooth scroll that settles a stopped scroll isn't mistaken for it.)
+        if (state === null && event.timeStamp - lastWheel < 100) {
+          if (wheelStart < line - 1 && scrollY > lastY) {
+            if (scrollY >= line) {
+              hold(line)
+              holdOn()
+            } else if (line - scrollY <= speed(1) * LAND_LEAD) land(speed(1), line)
+          } else if (wheelStart >= line - 1 && scrollY < lastY && lastY >= line && scrollY < line) {
+            if (armed && !arrived) arrive(event, line)
+            else if (pull < PULL) {
+              hold(line)
+              lock()
+              quiet()
+            }
+          }
+        }
+        if ((state === 'held' || (state === null && locked)) && Math.abs(scrollY - line) > 0.5) hold(line)
       }
       // A finger lifted mid-flick: the fling gets the same detent as wheel momentum.
       if (!touching && touchStart !== null && line > 0) {
