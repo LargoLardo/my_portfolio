@@ -142,7 +142,7 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
       const height = screen.clientHeight
       const current = boardRef.current
       if (current && current.width === width && current.height === height) return
-      const cellSize = width < 700 ? 14 : 18
+      const cellSize = width < 700 ? 17 : 22
       const columns = Math.ceil(width / cellSize)
       const rows = Math.ceil(height / cellSize)
       const cells = current || phaseRef.current !== 'name' ? randomCells(columns * rows, DENSITY) : new Uint8Array(columns * rows)
