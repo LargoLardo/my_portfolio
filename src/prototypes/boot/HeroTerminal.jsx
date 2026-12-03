@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { links } from '../../content.js'
 
-const QUESTION = 'wanna shoot me a msg'
+const QUESTION = 'wanna shoot me a msg? js type here :)'
 const MAX_LENGTH = 500
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 const email = links.find(link => link.label === 'Email').href
@@ -84,8 +84,8 @@ export default function HeroTerminal({ start }) {
   return (
     <>
       <p className="hero-tagline">
-        <span className="caret" aria-hidden="true">&gt;</span>{' '}
         <button type="button" className="msg-ask" ref={questionRef} onClick={open}>
+          <span className="caret" aria-hidden="true">&gt;</span>{' '}
           <TypedLine text={QUESTION} start={start} delay={520} />
           {stage === 'idle' && <Cursor />}
         </button>

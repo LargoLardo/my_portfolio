@@ -327,9 +327,13 @@ html[data-booting] {
 
 /* ---------- the message prompt: the tagline asks, and the next line takes the answer ---------- */
 
-/* The tagline is the question: click it, any time, to open the prompt. */
+/* The tagline is the question: click it, any time, to open the prompt. Like the prompt's line, a
+   long question wraps under its text rather than under the "> ". */
 .boot .msg-ask {
-  padding: 0;
+  display: block;
+  max-width: 100%;
+  padding: 0 0 0 18px;
+  text-indent: -18px;
   border: 0;
   background: none;
   color: inherit;
