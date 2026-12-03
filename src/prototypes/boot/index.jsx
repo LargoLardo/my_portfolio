@@ -270,7 +270,6 @@ export default function Boot() {
 
       <div className="shell">
         <aside id="sidebar" className="sidebar" data-open={drawer || undefined} inert={narrow && !drawer}>
-          <a className="mark" href="#me" onClick={() => setDrawer(false)} aria-label="Logan Zhao, back to top">lz</a>
           <nav className="nav" aria-label="Sections" style={{ '--active': sections.indexOf(active) }}>
             <ul>
               {sections.map(id => (
