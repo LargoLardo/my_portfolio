@@ -108,6 +108,8 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
   const escortsRef = useRef([])
   const pointerTypeRef = useRef('mouse')
   const coloursRef = useRef({ cell: '#53d66f', hover: '#ffb547' })
+  // Set while the detent bounces a scroll off the hero: it's coming straight back, so the board stays docked.
+  const bouncingRef = useRef(false)
   const onDockRef = useRef(onDock)
   const onBootRef = useRef(onBoot)
   const [phase, setPhase] = useState(reducedMotion ? 'done' : 'name')
@@ -206,7 +208,7 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
     // Interpolate the board from the full screen to the player's screen.
     const layout = (elapsed) => {
       const travel = trackRef.current?.offsetHeight ?? 0
-      const target = travel > 0 ? clamp(scrollY / travel, 0, 1) : 1
+      const target = travel > 0 && !bouncingRef.current ? clamp(scrollY / travel, 0, 1) : 1
       // The first frame lands where the page already is, so a load part-way down doesn't animate.
       progress = progress === null || reducedMotion ? target : lerp(progress, target, 1 - Math.exp(-elapsed / 70))
       if (Math.abs(target - progress) < 0.0004) progress = target
@@ -504,6 +506,7 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
     // still moves the page on the frame it was due, rather than that frame standing still.
     const run = (kind, duration, path, lead = 0) => {
       state = kind
+      bouncingRef.current = kind === 'bounce'
       fresh = false
       pace = Math.abs(lastDelta)
       resumed = Infinity
@@ -516,8 +519,11 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
         const t = Math.min(duration, time - begun)
         hold(path(t))
         if (t < duration) frame = requestAnimationFrame(step)
-        else if (fresh) letGo()
-        else holdOn()
+        else {
+          bouncingRef.current = false
+          if (fresh) letGo()
+          else holdOn()
+        }
       }
       frame = requestAnimationFrame(step)
     }
@@ -668,6 +674,7 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
     return () => {
       clearTimeout(timer)
       cancelAnimationFrame(frame)
+      bouncingRef.current = false
       unlock()
       events.forEach(([type, listener]) => removeEventListener(type, listener))
       removeEventListener('wheel', onWheel)
