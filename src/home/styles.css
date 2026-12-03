@@ -1,0 +1,686 @@
+@import url('https://fonts.googleapis.com/css2?family=Doto:ROND,wght@0..100,100..900&display=swap');
+
+/* The intro board and its phosphor look, layered over the page in base.css; this file only adds to it. */
+
+/* The life player's screen is the intro board's home, so it shares the board's phosphor look. */
+:root[data-theme] {
+  --screen-bg: #070a09;
+  --screen-on: #53d66f;
+  --screen-off: rgba(190, 255, 205, 0.05);
+}
+
+/* Light mode is cream rather than near-white: a warmer, deeper paper, with surfaces and lines to match. */
+:root[data-theme='paper'] {
+  --bg: #efe5cf;
+  --raised: #f7f0e0;
+  --text: #3b362c;
+  --muted: #7b7360;
+  --faint: #e2d7bd;
+  --line: rgba(70, 52, 20, 0.15);
+  --cell-ghost: rgba(70, 52, 20, 0.07);
+  --frame: #e3d8be;
+  --frame-ink: #6b6352;
+}
+
+html[data-booting] {
+  overflow: hidden;
+}
+
+/* ---------- the intro board ---------- */
+
+.boot-screen {
+  --p: 0;
+  --boot-bg: radial-gradient(120% 90% at 50% 45%, #0a1410 0%, #070a09 55%, #050706 100%);
+  --boot-cell: #53d66f;
+  --boot-hover: #ffb547;
+  --boot-name: #fff;
+  --boot-text: #95a29a;
+  --boot-accent: #53d66f;
+  --boot-glow: 83 214 111;
+  --font-display: 'Doto', 'Departure Mono', monospace;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 45;
+  width: 100%;
+  height: 100lvh;
+  pointer-events: none;
+}
+
+/* Docked, the player has the cells, so the board fades out over its own copy of them. */
+.boot-screen[data-docked] {
+  visibility: hidden;
+  transition: visibility 0s 0.3s;
+}
+
+.boot-board {
+  transition: opacity 0.22s;
+}
+
+.boot-screen[data-docked] .boot-board {
+  opacity: 0;
+}
+
+.boot-board {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--boot-bg);
+  pointer-events: auto;
+  cursor: crosshair;
+}
+
+/* Scanlines that belong to the screen, so they shrink with it. */
+.boot-board::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.22) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+
+.boot-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+}
+
+/* The title: the name in Doto over the board, held off the busy cells by a black glow that hugs the
+   letters rather than a panel. It just lifts away as you start scrolling; the page's own name comes
+   in with the rest of the hero once the board docks. */
+.boot-title {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 26px;
+  padding: 0 24px 3vh;
+  text-align: center;
+  isolation: isolate;
+  opacity: clamp(0, calc(1 - var(--p) * 4), 1);
+  translate: 0 calc(var(--p) * -60px);
+  /* Its own layer, so the fade and lift don't re-raster all that glow every frame. */
+  will-change: opacity, translate;
+}
+
+/* A soft dark pool under the whole title, so the board settles down behind it. */
+.boot-title::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  width: min(1400px, 120vw);
+  height: min(640px, 80vh);
+  translate: -50% -54%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.97), rgb(0 0 0 / 0.93) 50%, rgb(0 0 0 / 0.6) 76%, transparent);
+}
+
+.boot-name {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.32em;
+  color: var(--boot-name);
+  font-family: var(--font-display);
+  font-size: clamp(64px, 8.4vw, 150px);
+  font-weight: 900;
+  font-variation-settings: 'ROND' 100;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  /* A tight phosphor bloom over a deep black glow that fills in between the dots. */
+  text-shadow:
+    0 0 0.08em rgb(var(--boot-glow) / 0.35),
+    0 0 0.06em rgb(0 0 0),
+    0 0 0.14em rgb(0 0 0),
+    0 0 0.14em rgb(0 0 0),
+    0 0 0.3em rgb(0 0 0),
+    0 0 0.6em rgb(0 0 0 / 0.95),
+    0 0 1.1em rgb(0 0 0 / 0.8);
+}
+
+.boot-word {
+  display: inline-flex;
+}
+
+.boot-word > span {
+  display: inline-block;
+  transition: opacity 0.7s var(--ease), filter 0.9s var(--ease), translate 1s var(--ease);
+  transition-delay: calc(var(--i) * 40ms);
+}
+
+.boot-title:not(.is-drawn) .boot-word > span {
+  opacity: 0;
+  filter: blur(10px);
+  translate: 0 0.12em;
+}
+
+.boot-tagline {
+  max-width: 44ch;
+  color: #c3cec7;
+  font: 14px/1.6 var(--font-pixel);
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 0 4px rgb(0 0 0), 0 0 10px rgb(0 0 0), 0 0 22px rgb(0 0 0 / 0.85);
+  transition: filter 0.9s var(--ease) 0.2s;
+}
+
+.boot-tagline .caret {
+  color: var(--boot-accent);
+}
+
+[data-phase='name'] .boot-tagline {
+  filter: opacity(0);
+}
+
+/* The only hint: a white arrow in a soft pool of black (the same glow the title sits in), so it reads
+   over the busiest board. It's a button too, for anyone who'd rather click than scroll. The arrow and
+   its glow bob together, so the arrow always stays centred in it. */
+.boot-hint {
+  position: absolute;
+  /* The board is as tall as the largest viewport; keep the hint above a phone's toolbar. */
+  bottom: calc(12px + 100lvh - 100svh);
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.95), rgb(0 0 0 / 0.85) 45%, rgb(0 0 0 / 0.45) 75%, transparent);
+  color: #fff;
+  translate: -50% 0;
+  opacity: calc(1 - var(--p) * 5);
+  pointer-events: auto;
+  cursor: pointer;
+  animation: boot-bob 1.6s var(--ease) infinite;
+  transition: filter 1s var(--ease) 1s;
+}
+
+.boot-hint:focus-visible {
+  outline: 2px solid var(--boot-accent);
+  outline-offset: -8px;
+}
+
+.boot-hint .pixel-icon {
+  filter: drop-shadow(0 0 2px #000);
+  transition: filter 0.25s;
+}
+
+.boot-hint:hover .pixel-icon {
+  filter: drop-shadow(0 0 2px #000) drop-shadow(0 0 6px rgb(255 255 255 / 0.55));
+}
+
+[data-phase='name'] .boot-hint {
+  filter: opacity(0);
+}
+
+.boot-screen[data-docked] .boot-hint {
+  animation-play-state: paused;
+}
+
+@keyframes boot-bob {
+  50% {
+    translate: -50% 4px;
+  }
+}
+
+/* A glow around the board while it travels; the player's bezel takes over once it lands. */
+.boot-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-shadow:
+    inset 0 0 0 1px rgb(120 255 150 / calc(var(--p) * 0.3)),
+    0 30px 80px -30px rgb(var(--boot-glow) / calc(var(--p) * 0.45));
+  opacity: clamp(0, calc((1 - var(--p)) * 5), 1);
+}
+
+/* ---------- the page arrives as the board lands (its fade is BootScreen's fadePage) ---------- */
+
+/* One screen of scroll docks the board; it ends with the page's first section at its resting place. */
+.boot-track {
+  height: 100svh;
+}
+
+:root:not([data-docked]) .boot :is(.controls, .mobile-bar) {
+  pointer-events: none;
+}
+
+/* The sticky sidebar starts where it sticks, so the player's screen holds still while the board flies in. */
+.boot .sidebar {
+  top: 120px;
+}
+
+/* All four corners match: no Game Boy corner, and no caption under the screen. */
+.boot .life-player {
+  border-radius: 12px;
+}
+
+/* ---------- phosphor carried into the page ---------- */
+
+/* At night the page keeps a little of the intro's glow on its lit pixels. */
+.boot {
+  --name-glow: 0;
+  --glow: 83 214 111;
+}
+
+:root[data-theme='night'] .boot {
+  --name-glow: 0.16;
+}
+
+.boot .hero-name .name-words {
+  filter: drop-shadow(0 0 7px rgb(var(--glow) / var(--name-glow)));
+}
+
+:root[data-theme='night'] .boot :is(.block-cursor, .led, .lp-led[data-on], .now-badge) {
+  filter: drop-shadow(0 0 5px rgb(var(--glow) / 0.6));
+}
+
+:root[data-theme='night'] .boot .step-underline svg {
+  filter: drop-shadow(0 0 3px rgb(var(--glow) / 0.45));
+}
+
+/* ---------- the hero arrives around its name ---------- */
+
+/* As the board lands, the hero rises in line by line, name included, and the tagline types itself out.
+   It holds back a beat first, so the name arrives just after the board rather than with it. */
+.boot .hero > :is(.eyebrow-live, #hero-name, .hero-role, .hero-tagline) {
+  opacity: 0;
+  translate: 0 10px;
+  transition:
+    opacity 0.5s var(--ease) var(--in-delay),
+    translate 0.6s var(--ease) var(--in-delay);
+}
+
+.boot .hero > .eyebrow-live {
+  --in-delay: 200ms;
+}
+
+.boot .hero > #hero-name {
+  --in-delay: 260ms;
+}
+
+.boot .hero > .hero-role {
+  --in-delay: 330ms;
+}
+
+.boot .hero > .hero-tagline {
+  --in-delay: 400ms;
+}
+
+:root[data-booted] .boot .hero > :is(.eyebrow-live, #hero-name, .hero-role, .hero-tagline) {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* ---------- the message prompt: the tagline asks, and the next line takes the answer ---------- */
+
+/* The tagline is the question: click it, any time, to open the prompt. Like the prompt's line, a
+   long question wraps under its text rather than under the "> ". */
+.boot .msg-ask {
+  display: block;
+  max-width: 100%;
+  padding: 0 0 0 18px;
+  text-indent: -18px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.boot .msg-ask:is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+
+/* The prompt's line is held from the start, so nothing below jumps when it opens. */
+.boot .hero-message {
+  min-height: 25px;
+  padding-top: 6px;
+  color: var(--muted);
+  font: 14px/1.6 var(--font-pixel);
+}
+
+/* The replies are the terminal's output: smaller, and lined up with the text after the "> ". */
+.boot .msg-status {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font: 12px/1.6 var(--font-pixel);
+}
+
+.boot .msg-status a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+/* What the visitor types: a mirror of a real input laid invisibly over the line, so a click or tap
+   anywhere on it focuses the input, and the block cursor stays at the end of the text. */
+.boot .msg-line {
+  position: relative;
+  margin: 2px 0;
+  padding-left: 18px;
+  color: var(--text);
+  text-indent: -18px;
+  overflow-wrap: anywhere;
+}
+
+.boot .msg-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  caret-color: transparent;
+  opacity: 0;
+  font-size: 16px;
+  cursor: text;
+}
+
+.boot .msg-ghost {
+  margin-left: 10px;
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+/* The cursor only blinks while the prompt has focus; away from it, it waits, dimmed. */
+.boot .msg-line:not(:focus-within) .block-cursor {
+  opacity: 0.4;
+  animation: none;
+}
+
+/* ---------- projects read like a track list: number, title, when ---------- */
+
+.boot .project-date {
+  margin-left: auto;
+  color: var(--muted);
+  font: 11.5px var(--font-pixel);
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.boot .project-card .project-arrow {
+  margin-left: 0;
+}
+
+.boot .project-card:hover .project-date {
+  color: var(--ink);
+}
+
+/* The name is only its lit cells: no unlit grid behind the letters (the footer's wordmark either). */
+.boot .hero-name .ghost {
+  display: none;
+}
+
+.boot .footer {
+  --footer-ghost: transparent;
+}
+
+/* ---------- fewer rules: spacing does the grouping ---------- */
+
+/* A role's dates are plain pixel text, with no box around them; the row you're on brings them up to
+   full ink. */
+.boot .role-date {
+  color: var(--muted);
+  font: 11.5px/1.5 var(--font-pixel);
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.boot .role-head:hover .role-date {
+  color: var(--ink);
+}
+
+/* Education is a plain line: crest, school, and its details as text, with no card or chips around it. */
+.boot .school {
+  grid-template-columns: 52px minmax(0, 1fr);
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.boot .school:hover {
+  translate: none;
+  box-shadow: none;
+}
+
+.boot .school-name {
+  margin-bottom: 6px;
+}
+
+.boot .school-detail {
+  display: block;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+/* Without the hover hint under the name, the about section can sit a little closer; the message
+   prompt's reserved line makes up the rest of the gap. */
+.boot .about {
+  margin-top: 67px;
+}
+
+.boot .section-head::before {
+  display: none;
+}
+
+.boot .roles,
+.boot .contact-links {
+  border-top: 0;
+}
+
+.boot .role:last-child {
+  border-bottom: 0;
+}
+
+/* ---------- enter orbit: a live starfield that goes to warp ---------- */
+
+.boot .orbit {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--orbit-ink) 8%, transparent);
+  transition: box-shadow 0.3s;
+}
+
+.boot .orbit::before {
+  display: none;
+}
+
+.boot .orbit-stars {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.boot .orbit-planet {
+  transition: translate 0.6s var(--spring), rotate 0.6s var(--spring), scale 0.6s var(--spring), filter 0.3s;
+}
+
+.boot .orbit:is(:hover, :focus-visible) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--orbit-planet) 35%, transparent);
+}
+
+.boot .orbit:is(:hover, :focus-visible) .orbit-planet {
+  translate: 0 -3px;
+  rotate: -8deg;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--orbit-planet) 45%, transparent));
+}
+
+/* Launching: the planet surges ahead as the stars go to full warp, then the page changes. */
+.boot .orbit[data-launch] .orbit-planet {
+  translate: 10px -2px;
+  rotate: -4deg;
+  scale: 1.18;
+  transition-duration: 0.45s;
+}
+
+.boot .orbit[data-launch] .orbit-arrow {
+  translate: 14px 0;
+  opacity: 0;
+  transition: translate 0.4s var(--ease), opacity 0.3s 0.1s;
+}
+
+/* ---------- phones: the sidebar is a drawer, so the player sits at the top of the page ---------- */
+
+/* Only the terminal cursor after the tagline blinks; the name's cursor and the status dots hold steady. */
+.boot :is(.led, .glyph.is-cursor .px.is-on),
+.boot .now-badge::before {
+  animation: none;
+}
+
+/* ---------- markers: the coloured links in the hero and the bullets ----------
+   At rest each one is a full highlight over the whole word. On hover its hot colour dithers in, the
+   way an old screen fades up (a quarter of the pixels, then half, then three quarters, then solid),
+   and the text inverts to read on it. */
+.boot .marker {
+  margin: 0 -0.04em;
+  padding: 0.08em 0.24em;
+  border-radius: 3px;
+  background: linear-gradient(var(--mk), var(--mk));
+  transition: none;
+}
+
+.boot .marker-yellow {
+  --mk-hot: var(--marker-yellow-hot);
+}
+
+.boot .marker-green {
+  --mk-hot: var(--marker-green-hot);
+}
+
+.boot .marker-red {
+  --mk-hot: var(--marker-red-hot);
+}
+
+.boot .marker-blue {
+  --mk-hot: var(--marker-blue-hot);
+}
+
+.boot .marker-purple {
+  --mk-hot: var(--marker-purple-hot);
+}
+
+.boot .marker:is(:hover, :focus-visible) {
+  background:
+    linear-gradient(var(--mk-hot), var(--mk-hot)) 0 0 / 4px 4px,
+    linear-gradient(var(--mk), var(--mk));
+  color: #0e1110;
+  animation: marker-dither 0.28s step-end;
+  transition: color 0s 0.14s;
+}
+
+@keyframes marker-dither {
+  0% {
+    background-image: conic-gradient(var(--mk-hot) 25%, transparent 0), linear-gradient(var(--mk), var(--mk));
+  }
+
+  25% {
+    background-image:
+      conic-gradient(var(--mk-hot) 25%, transparent 0 50%, var(--mk-hot) 0 75%, transparent 0),
+      linear-gradient(var(--mk), var(--mk));
+  }
+
+  50% {
+    background-image: conic-gradient(var(--mk-hot) 75%, transparent 0), linear-gradient(var(--mk), var(--mk));
+  }
+
+  75%,
+  100% {
+    background-image: linear-gradient(var(--mk-hot), var(--mk-hot)), linear-gradient(var(--mk), var(--mk));
+  }
+}
+
+@media (max-width: 959px) {
+  .boot .mobile-bar {
+    border-bottom-color: transparent;
+  }
+
+  /* The drawer hangs straight off the bar (the desktop offset is for the sticky player). */
+  .boot .sidebar {
+    top: 60px;
+  }
+
+  .boot-name {
+    font-size: 19vw;
+  }
+
+  .boot .school {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+
+  /* The school name is wider than a phone's column, so let it wrap; there's no hover underline to keep
+     on one line here. */
+  .boot .school-name .step-underline {
+    white-space: normal;
+  }
+
+  .boot .school-name .step-underline svg {
+    display: none;
+  }
+
+  .boot .life-player.is-inline {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'head head'
+      'screen controls'
+      'screen gen';
+    grid-template-rows: auto 1fr 1fr;
+    align-items: center;
+    column-gap: 16px;
+    width: min(100%, 380px);
+    margin-bottom: 40px;
+  }
+
+  .boot .is-inline .lp-head {
+    grid-area: head;
+  }
+
+  .boot .is-inline .lp-screen {
+    grid-area: screen;
+  }
+
+  /* Beside the screen, the controls and the generation count sit together as one centred group. */
+  .boot .is-inline .lp-controls {
+    grid-area: controls;
+    align-self: end;
+    margin: 0 0 12px;
+  }
+
+  .boot .is-inline .lp-gen {
+    grid-area: gen;
+    align-self: start;
+    margin: 12px 2px 0;
+  }
+}
+
+/* ---------- reduced motion: no intro, the board starts docked ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-track {
+    height: 0;
+  }
+
+  .boot-word > span,
+  .boot-tagline {
+    transition: none;
+  }
+
+  .boot-hint,
+  .boot .marker:is(:hover, :focus-visible) {
+    animation: none;
+  }
+}

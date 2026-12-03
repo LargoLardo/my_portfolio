@@ -1,3 +1,44 @@
+/* Page basics for /space, which loads only this stylesheet. */
+@font-face {
+  font-family: 'Departure Mono';
+  src: url('/fonts/departure-mono/DepartureMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: #f6f1e8;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button,
+a {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
 .space-app {
   --suit-ink: #eee8d9;
   --suit-muted: #a8ada5;
@@ -17,12 +58,6 @@
     linear-gradient(var(--suit-amber), var(--suit-amber)) left bottom / 1px 14px no-repeat border-box,
     linear-gradient(var(--suit-amber), var(--suit-amber)) right bottom / 14px 1px no-repeat border-box,
     linear-gradient(var(--suit-amber), var(--suit-amber)) right bottom / 1px 14px no-repeat border-box;
-  --boot-start: 300ms;
-  --boot-type: 1140ms;
-  --boot-hold: 500ms;
-  --boot-erase: 570ms;
-  --boot-delete-at: calc(var(--boot-start) + var(--boot-type) + var(--boot-hold));
-  --boot-reveal-at: calc(var(--boot-delete-at) + var(--boot-erase));
   position: relative;
   width: 100%;
   height: 100dvh;
@@ -43,27 +78,6 @@
 .darkness, .vignette { position: absolute; inset: 0; pointer-events: none; }
 .darkness { z-index: 30; background: #000; opacity: 1; }
 .is-lit .darkness { animation: darkness-ignition 1.8s ease-in-out forwards; }
-.boot-title {
-  --boot-text-width: calc(var(--boot-characters) * (1ch + 0.2em));
-  position: absolute;
-  top: 50%; left: 50%; z-index: 31;
-  display: flex; align-items: center;
-  color: var(--suit-amber);
-  font: 11px var(--instrument-font);
-  letter-spacing: 0.2em;
-  white-space: nowrap;
-  width: calc(var(--boot-text-width) + 1ch);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-.boot-text { display: block; width: 0; overflow: hidden; }
-.boot-cursor { flex: 0 0 0.8ch; height: 1.05em; background: currentColor; }
-.boot-text {
-  animation: boot-type var(--boot-type) steps(var(--boot-characters), end) var(--boot-start) forwards,
-    boot-erase var(--boot-erase) steps(var(--boot-characters), end) var(--boot-delete-at) forwards;
-}
-.boot-cursor { animation: boot-blink var(--boot-hold) step-end calc(var(--boot-start) + var(--boot-type)); }
-.boot-title { animation: boot-fade 180ms ease var(--boot-reveal-at) forwards; }
 .vignette {
   z-index: 2;
   background: var(--grain), radial-gradient(ellipse at 50% 44%, transparent 40%, rgba(2, 5, 7, 0.5) 100%),
@@ -249,10 +263,6 @@
 .sign-help-panel p:last-child { margin-bottom: 0; }
 
 @keyframes darkness-ignition { from { opacity: 1; } to { opacity: 0; visibility: hidden; } }
-@keyframes boot-type { from { width: 0; } to { width: var(--boot-text-width); } }
-@keyframes boot-erase { from { width: var(--boot-text-width); } to { width: 0; } }
-@keyframes boot-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-@keyframes boot-fade { to { opacity: 0; visibility: hidden; } }
 @keyframes panel-enter { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
 @keyframes panel-exit { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(-12px); } }
 
@@ -296,8 +306,5 @@
 @media (prefers-reduced-motion: reduce) {
   .space-app *, .space-app *::before, .space-app *::after { transition: none !important; animation-duration: 1ms !important; animation-delay: 0ms !important; }
   .discovery-confirmation { opacity: 1; }
-  .space-app .boot-text { width: var(--boot-text-width); animation: none !important; }
-  .space-app .boot-cursor { animation: none !important; }
-  .space-app .boot-title { animation-delay: var(--boot-hold) !important; animation-duration: 200ms !important; }
   .space-app.is-lit .darkness { animation-duration: 200ms !important; }
 }
