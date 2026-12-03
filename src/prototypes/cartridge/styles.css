@@ -767,11 +767,13 @@ kbd {
   color: var(--accent);
   transform: translateY(calc(var(--active) * var(--row)));
   transition: transform 0.55s var(--ease);
+  /* On the wrapper rather than the icon: Chrome can't run an animation on an SVG off the main
+     thread, so there it would cost a frame of page work 60 times a second. */
+  animation: nudge 1s steps(2) infinite;
 }
 
 .nav-cursor .pixel-icon {
   scale: -1 1;
-  animation: nudge 1s steps(2) infinite;
 }
 
 @keyframes nudge {
