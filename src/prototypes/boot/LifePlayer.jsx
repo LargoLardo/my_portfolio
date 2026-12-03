@@ -49,6 +49,8 @@ export default function LifePlayer({ ref, palette, live, className = '' }) {
   const showGeneration = at => writeGeneration(generationRef.current, at)
   const coloursRef = useRef({ on: '#53d66f', off: 'rgba(255,255,255,0.05)' })
   const controlRef = useRef({})
+  // Restarts the draw loop, which stops while the player is paused and every cell has settled.
+  const wakeRef = useRef(() => {})
   const [track, setTrack] = useState(0)
   const [running, setRunning] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches)
 
@@ -57,6 +59,7 @@ export default function LifePlayer({ ref, palette, live, className = '' }) {
     Object.assign(boardRef.current, { cells: seed(patterns[next]), generation: 0, trackStart: 0 })
     setTrack(next)
     showGeneration(0)
+    wakeRef.current()
   }
 
   useImperativeHandle(ref, () => ({
@@ -66,6 +69,7 @@ export default function LifePlayer({ ref, palette, live, className = '' }) {
     adopt({ cells, levels, generation: at }) {
       Object.assign(boardRef.current, { cells, levels, generation: at, trackStart: at, dirty: true })
       showGeneration(at)
+      wakeRef.current()
     },
     snapshot() {
       const { cells, levels, generation: at } = boardRef.current
@@ -79,11 +83,13 @@ export default function LifePlayer({ ref, palette, live, className = '' }) {
       const flipX = Math.random() < 0.5 ? 1 : -1
       const flipY = Math.random() < 0.5 ? 1 : -1
       for (const [x, y] of GLIDER) cells[((top + y * flipY + SIZE) % SIZE) * SIZE + ((left + x * flipX + SIZE) % SIZE)] = 1
+      wakeRef.current()
     },
   }), [])
 
   useEffect(() => {
     controlRef.current = { running: running && live, track, load }
+    wakeRef.current()
   })
 
   useEffect(() => {
@@ -120,7 +126,6 @@ export default function LifePlayer({ ref, palette, live, className = '' }) {
         writeGeneration(generationRef.current, board.generation)
         if (board.generation - board.trackStart >= TRACK_LENGTH) loadTrack(current + 1)
       }
-      frame = visible ? requestAnimationFrame(draw) : 0
       const { cells, levels } = board
       // Cells fade towards their state; once every one has arrived there's nothing new to draw.
       let moving = board.dirty
@@ -130,6 +135,9 @@ export default function LifePlayer({ ref, palette, live, className = '' }) {
         levels[i] = Math.abs(cells[i] - level) < 0.004 ? cells[i] : level
         moving = true
       }
+      // Paused with every cell settled, it stops until something wakes it. (`frame` still holds this
+      // frame's id until here, so a wake from inside it, like a track change, doesn't start a second loop.)
+      frame = visible && (playing || moving) ? requestAnimationFrame(draw) : 0
       if (!moving) return
       board.dirty = false
       // Two passes, one colour each: setting the fill colour is what costs, not the squares.
@@ -146,15 +154,22 @@ export default function LifePlayer({ ref, palette, live, className = '' }) {
       context.globalAlpha = 1
     }
 
+    wakeRef.current = () => {
+      if (!visible || frame) return
+      // Scrolling while it slept shouldn't count as a burst of speed.
+      lastScroll = scrollY
+      frame = requestAnimationFrame(draw)
+    }
     // Only animate while the screen is on screen (the mobile drawer hides it off-canvas).
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
-      if (visible && !frame) frame = requestAnimationFrame(draw)
+      wakeRef.current()
     })
     observer.observe(canvas)
     return () => {
       observer.disconnect()
       cancelAnimationFrame(frame)
+      wakeRef.current = () => {}
     }
   }, [])
 
@@ -166,6 +181,7 @@ export default function LifePlayer({ ref, palette, live, className = '' }) {
     const y = Math.floor(((event.clientY - rect.top) / rect.height) * SIZE)
     if (x < 0 || y < 0 || x >= SIZE || y >= SIZE) return
     boardRef.current.cells[y * SIZE + x] = paintRef.current
+    wakeRef.current()
   }
 
   const pattern = patterns[track]

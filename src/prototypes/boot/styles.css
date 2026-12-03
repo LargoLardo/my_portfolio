@@ -218,6 +218,10 @@ html[data-booting] {
   filter: opacity(0);
 }
 
+.boot-screen[data-docked] .boot-hint {
+  animation-play-state: paused;
+}
+
 @keyframes boot-bob {
   50% {
     translate: -50% 4px;

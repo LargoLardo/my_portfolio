@@ -65,9 +65,8 @@ const isCurrent = (range) => {
   const now = today.getFullYear() * 12 + today.getMonth()
   return now >= start.year * 12 + start.month && now <= end.year * 12 + end.month
 }
-const localTime = () => new Intl.DateTimeFormat('en-US', { timeZone: profile.timeZone, hour: 'numeric', minute: '2-digit' })
-  .format(new Date())
-  .toLowerCase()
+const clock = new Intl.DateTimeFormat('en-US', { timeZone: profile.timeZone, hour: 'numeric', minute: '2-digit' })
+const localTime = () => clock.format(new Date()).toLowerCase()
 const centre = (element) => {
   const rect = element.getBoundingClientRect()
   return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }

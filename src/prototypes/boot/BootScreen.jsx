@@ -212,6 +212,11 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
       // The first frame lands where the page already is, so a load part-way down doesn't animate.
       progress = progress === null || reducedMotion ? target : lerp(progress, target, 1 - Math.exp(-elapsed / 70))
       if (Math.abs(target - progress) < 0.0004) progress = target
+      if (docked && progress === 1) {
+        // The player remounts when the layout crosses the phone breakpoint; hand the cells over again.
+        if (playerRef.current && playerRef.current !== adopted) dock()
+        return
+      }
       const screenElement = playerRef.current?.screen
       if (!screenElement) return
       // Targets in the page's flow still have scrolling left to do; aim for where they'll rest once the
@@ -223,11 +228,6 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
         return { left: box.left, top: box.top - lift, width: box.width, height: box.height }
       }
       const slot = resting(screenElement, !screenElement.closest('.sidebar'))
-      if (docked && progress === 1) {
-        // The player remounts when the layout crosses the phone breakpoint; hand the cells over again.
-        if (playerRef.current !== adopted) dock()
-        return
-      }
 
       const board = boardRef.current
       const { width, height, cellSize } = board
@@ -304,14 +304,25 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
       board.dirty = moving
     }
 
+    // Docked, the board has nothing to do until the page scrolls or resizes, so the loop sleeps till
+    // then, after a short grace: the player remounts a moment after a resize that moves it.
+    let idle = 0
     const frame = (time) => {
       animation = requestAnimationFrame(frame)
-      const elapsed = Math.min(64, time - (last || time))
+      const elapsed = Math.min(64, time - (last || time - 1000 / 60))
       last = time
       if (document.hidden) return
       layout(elapsed)
       // Docked, the player runs the cells and this board waits underneath.
-      if (docked) return
+      if (docked) {
+        if ((idle += 1) > 30) {
+          cancelAnimationFrame(animation)
+          animation = 0
+          last = 0
+        }
+        return
+      }
+      idle = 0
       const board = boardRef.current
       if (phaseRef.current !== 'name' && time - lastStep > STEP_MS) {
         board.cells = step(board.cells, board.columns, board.rows)
@@ -323,12 +334,23 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
       if (board.dirty || phaseRef.current !== 'done') paint(elapsed)
     }
 
+    const wake = () => {
+      idle = 0
+      if (!animation) animation = requestAnimationFrame(frame)
+    }
+    const onResize = () => {
+      resize()
+      wake()
+    }
+
     resize()
-    addEventListener('resize', resize)
+    addEventListener('resize', onResize)
+    addEventListener('scroll', wake, { passive: true })
     animation = requestAnimationFrame(frame)
     return () => {
       cancelAnimationFrame(animation)
-      removeEventListener('resize', resize)
+      removeEventListener('resize', onResize)
+      removeEventListener('scroll', wake)
       fadePage(1)
       root.removeAttribute('data-docked')
       root.removeAttribute('data-booted')
