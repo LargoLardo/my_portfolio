@@ -619,7 +619,6 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
     const onScroll = (event) => {
       const line = travel()
       if (line > 0) {
-        if (scrollY < line - BOUNCE_MAX - 4 || scrollY > line + REARM) armed = true
         // Momentum the page couldn't cancel can get ahead of its wheel events. (Under 100ms since the
         // wheel, so the smooth scroll that settles a stopped scroll isn't mistaken for it.)
         if (state === null && event.timeStamp - lastWheel < 100) {
@@ -638,6 +637,8 @@ export default function BootScreen({ trackRef, playerRef, reducedMotion, onDock,
           }
         }
         if ((state === 'held' || (state === null && locked)) && Math.abs(scrollY - line) > 0.5) hold(line)
+        // Only after that check, so a pull into the intro that clears this in one step isn't bounced.
+        if (scrollY < line - BOUNCE_MAX - 4 || scrollY > line + REARM) armed = true
       }
       // A finger lifted mid-flick: the fling gets the same detent as wheel momentum.
       if (!touching && touchStart !== null && line > 0) {
