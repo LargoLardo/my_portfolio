@@ -304,10 +304,9 @@ export default function Boot() {
 
             <div className="about">
               <SectionHead label="me">
-                i build at the intersection of{' '}
-                <StepUnderline text="machine learning">machine learning</StepUnderline>,{' '}
-                <StepUnderline text="creative tools" delay={160}>creative tools</StepUnderline>, and{' '}
-                <StepUnderline text="interactive systems" delay={320}>interactive systems</StepUnderline>.
+                i build whatever i find cool, rn it's{' '}
+                <StepUnderline text="machine learning">machine learning</StepUnderline> and{' '}
+                <StepUnderline text="systems" delay={160}>systems</StepUnderline>.
               </SectionHead>
               <ul className="bullets">
                 {bullets.map((bullet, index) => (
