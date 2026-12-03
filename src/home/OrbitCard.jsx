@@ -1,8 +1,8 @@
 // The way out to the journal in orbit. A pixel starfield drifts behind the card, stretches into warp
 // streaks while you hover it, and goes to full warp for a moment when you launch.
 import { useEffect, useRef } from 'react'
-import PixelIcon from '../cartridge/PixelIcon.jsx'
-import { leaveForSpace } from '../cartridge/leaveForSpace.js'
+import PixelIcon from './PixelIcon.jsx'
+import { leaveForSpace } from './leaveForSpace.js'
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 // How hard each state pushes the stars: drifting, hovered, launching.

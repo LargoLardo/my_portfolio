@@ -2,7 +2,7 @@
 // to type one into. One block cursor moves to wherever the terminal is at.
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { links } from '../../content.js'
+import { links } from '../content.js'
 
 const QUESTION = 'wanna shoot me a msg? js type here :)'
 const MAX_LENGTH = 500

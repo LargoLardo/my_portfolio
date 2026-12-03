@@ -1,4 +1,4 @@
-// Bitmaps for the cartridge prototype: 5×7 glyphs, Life patterns, and pixel icons.
+// Bitmaps for the home page: 5×7 glyphs, Life patterns, and pixel icons.
 // '#' is a lit pixel; other letters map to palette colours in PixelIcon.
 
 export const glyphs = {

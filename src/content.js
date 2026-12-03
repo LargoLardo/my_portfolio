@@ -1,4 +1,4 @@
-// Portfolio copy shared by the home page and the design prototypes.
+// Portfolio copy for the home page.
 
 export const profile = {
   name: 'Logan Zhao',

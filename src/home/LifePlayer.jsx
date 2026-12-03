@@ -1,7 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
-import { damp, nextGeneration } from '../../life.js'
-import PixelIcon from '../cartridge/PixelIcon.jsx'
-import { patterns as famous } from '../cartridge/pixels.js'
+import { damp, nextGeneration } from '../life.js'
+import PixelIcon from './PixelIcon.jsx'
+import { patterns as famous } from './pixels.js'
 
 export const SIZE = 20
 const CELL = 7

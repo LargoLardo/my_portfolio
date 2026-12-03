@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { projects } from '../../content.js'
+import { projects } from '../content.js'
 import PixelIcon from './PixelIcon.jsx'
 import PixelImage from './PixelImage.jsx'
 

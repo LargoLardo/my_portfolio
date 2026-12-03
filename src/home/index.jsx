@@ -1,9 +1,12 @@
+// The home page. A full-screen Life board opens the site and, as you scroll, shrinks into the
+// sidebar's life player, where it keeps running. Everything after the intro is the page layout in
+// base.css; styles.css adds the intro and its look on top.
+import './base.css'
 import './styles.css'
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { startTransition, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { education, experience, links, profile, projects } from '../../content.js'
+import { education, experience, links, profile, projects } from '../content.js'
 import Controls from './Controls.jsx'
-import LifePlayer from './LifePlayer.jsx'
 import NameCells from './NameCells.jsx'
 import PixelIcon from './PixelIcon.jsx'
 import PixelImage from './PixelImage.jsx'
@@ -11,11 +14,16 @@ import ProjectDialog from './ProjectDialog.jsx'
 import StepUnderline from './StepUnderline.jsx'
 import Wordmark from './Wordmark.jsx'
 import { pixelWipe } from './pixelWipe.js'
+import BootScreen from './BootScreen.jsx'
+import HeroTerminal from './HeroTerminal.jsx'
+import LifePlayer from './LifePlayer.jsx'
+import OrbitCard from './OrbitCard.jsx'
 
 const sections = ['me', 'experience', 'projects', 'education']
 const NARROW = '(max-width: 959px)'
-// Page colours for each look, used to flood the screen during a theme change.
-const backgrounds = { paper: '#f3f0e7', night: '#0e1110', 'handheld-paper': '#9bbc0f', 'handheld-night': '#0f380f' }
+// Page colours for each theme, used to flood the screen during a theme change.
+const backgrounds = { paper: '#efe5cf', night: '#0e1110' }
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
 const months = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
 
 function read(key, fallback) {
@@ -42,15 +50,23 @@ const shortDate = (range) => range.split(' — ').map((part) => {
   const { month, year } = parseMonth(part)
   return `${months[month].slice(0, 3)} ’${String(year).slice(2)}`
 }).join(' – ')
+// Project spans read 'apr – jun ’26', with the year once when both ends share it.
+const projectDate = (range) => {
+  const [start, end] = range.split(' — ').map(parseMonth)
+  const month = ({ month: index }) => months[index].slice(0, 3)
+  const year = ({ year: value }) => `’${String(value).slice(2)}`
+  if (!end) return `${month(start)} ${year(start)}`
+  if (start.year === end.year) return `${month(start)} – ${month(end)} ${year(end)}`
+  return `${month(start)} ${year(start)} – ${month(end)} ${year(end)}`
+}
 const isCurrent = (range) => {
   const [start, end] = range.split(' — ').map(parseMonth)
   const today = new Date()
   const now = today.getFullYear() * 12 + today.getMonth()
   return now >= start.year * 12 + start.month && now <= end.year * 12 + end.month
 }
-const localTime = () => new Intl.DateTimeFormat('en-US', { timeZone: profile.timeZone, hour: 'numeric', minute: '2-digit' })
-  .format(new Date())
-  .toLowerCase()
+const clock = new Intl.DateTimeFormat('en-US', { timeZone: profile.timeZone, hour: 'numeric', minute: '2-digit' })
+const localTime = () => clock.format(new Date()).toLowerCase()
 const centre = (element) => {
   const rect = element.getBoundingClientRect()
   return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
@@ -61,10 +77,10 @@ function Marker({ tone, href, onClick, children }) {
   return <a className={`marker marker-${tone}`} href={href} target="_blank" rel="noreferrer">{children}</a>
 }
 
-function SectionHead({ index, label, children }) {
+function SectionHead({ label, children }) {
   return (
-    <header className="section-head">
-      <p className="eyebrow"><span>{String(index).padStart(2, '0')}</span> {label}</p>
+    <header className="section-head" data-reveal>
+      <p className="eyebrow">{label}</p>
       <h2>{children}</h2>
     </header>
   )
@@ -82,7 +98,7 @@ function Role({ role, open, onToggle }) {
         </span>
         <span className="role-meta">
           {isCurrent(role.date) && <span className="now-badge">now</span>}
-          <span className="pixel-box">{shortDate(role.date)}</span>
+          <span className="role-date">{shortDate(role.date)}</span>
         </span>
         <span className="role-toggle" aria-hidden="true" />
       </button>
@@ -98,50 +114,38 @@ function Role({ role, open, onToggle }) {
   )
 }
 
-export default function Cartridge() {
-  const [theme, setTheme] = useState(() => (read('cartridge-theme', 'paper') === 'night' ? 'night' : 'paper'))
-  const [handheld, setHandheld] = useState(() => read('cartridge-handheld', 'off') === 'on')
+// Reloads start back at the intro rather than part-way down the page.
+history.scrollRestoration = 'manual'
+
+export default function Boot() {
+  const [theme, setTheme] = useState(() => (read('boot-theme', 'night') === 'paper' ? 'paper' : 'night'))
+  const [docked, setDocked] = useState(false)
+  const [booted, setBooted] = useState(reducedMotion)
+  const trackRef = useRef(null)
+  const playerRef = useRef(null)
   const [active, setActive] = useState('me')
   const [narrow, setNarrow] = useState(() => matchMedia(NARROW).matches)
   const [drawer, setDrawer] = useState(false)
-  const [openRole, setOpenRole] = useState(0)
+  // Each role opens and closes on its own, so several can be open at once.
+  const [openRoles, setOpenRoles] = useState(() => new Set([0]))
+  const toggleRole = (index) => setOpenRoles((value) => {
+    const next = new Set(value)
+    if (!next.delete(index)) next.add(index)
+    return next
+  })
   const [dialog, setDialog] = useState({ index: 0, open: false })
   const [time, setTime] = useState(localTime)
-  const palette = `${handheld ? 'handheld-' : ''}${theme}`
 
-  // The look lives on <html> so the page background, scrollbar, and dialog backdrop all follow it.
+  // The theme lives on <html> so the page background, scrollbar, and dialog backdrop all follow it.
   useLayoutEffect(() => {
-    const root = document.documentElement
-    root.dataset.theme = theme
-    if (handheld) root.dataset.handheld = 'on'
-    else delete root.dataset.handheld
-    store('cartridge-theme', theme)
-    store('cartridge-handheld', handheld ? 'on' : 'off')
-  }, [theme, handheld])
+    document.documentElement.dataset.theme = theme
+    store('boot-theme', theme)
+  }, [theme])
 
-  const changeLook = (next, origin) => {
-    const key = `${next.handheld ? 'handheld-' : ''}${next.theme}`
-    pixelWipe({
-      ...origin,
-      color: backgrounds[key],
-      onCovered: () => flushSync(() => {
-        setTheme(next.theme)
-        setHandheld(next.handheld)
-      }),
-    })
+  const toggleTheme = (event) => {
+    const next = theme === 'paper' ? 'night' : 'paper'
+    pixelWipe({ ...centre(event.currentTarget), color: backgrounds[next], onCovered: () => flushSync(() => setTheme(next)) })
   }
-  const toggleTheme = (event) => changeLook({ theme: theme === 'paper' ? 'night' : 'paper', handheld }, centre(event.currentTarget))
-  const toggleHandheld = (origin) => changeLook({ theme, handheld: !handheld }, origin)
-
-  useEffect(() => {
-    const onKey = (event) => {
-      if (!event.shiftKey || event.metaKey || event.ctrlKey || event.altKey || event.key !== 'G') return
-      if (event.target.closest?.('input, textarea, [contenteditable]')) return
-      toggleHandheld(centre(document.getElementById('handheld-toggle')))
-    }
-    addEventListener('keydown', onKey)
-    return () => removeEventListener('keydown', onKey)
-  })
 
   // Scroll spy: the active section is the last one whose top has passed 35% of the viewport.
   useEffect(() => {
@@ -193,6 +197,16 @@ export default function Cartridge() {
     }
   }, [drawer])
 
+  // Each new section drops a glider into the player, so the sidebar answers the reading.
+  const firstSection = useRef(true)
+  useEffect(() => {
+    if (firstSection.current) {
+      firstSection.current = false
+      return
+    }
+    playerRef.current?.spark()
+  }, [active])
+
   useEffect(() => {
     const timer = setInterval(() => setTime(localTime()), 15000)
     return () => clearInterval(timer)
@@ -219,6 +233,7 @@ export default function Cartridge() {
   const openProject = (title) => setDialog({ index: projects.findIndex(project => project.title === title), open: true })
   const stepProject = (direction) => setDialog(({ index }) => ({ index: (index + direction + projects.length) % projects.length, open: true }))
   const [shopify, ontario] = experience
+  const player = <LifePlayer ref={playerRef} palette={theme} live={docked} className={narrow ? 'is-inline' : ''} />
 
   const bullets = [
     { tone: 'green', body: <>now a software engineer at <Marker tone="green" href="https://www.shopify.com">Shopify</Marker>, building rails + sql tools for merchant verification and onboarding safeguards</> },
@@ -231,28 +246,17 @@ export default function Cartridge() {
   ]
 
   return (
-    <div className="cartridge">
-      <svg className="filters" aria-hidden="true" focusable="false">
-        {/* Handheld mode: greyscale, a touch of noise for dithering, then quantise to the four-shade palette. */}
-        <filter id="dmg" colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%">
-          <feColorMatrix in="SourceGraphic" type="saturate" values="0" />
-          <feComponentTransfer result="grey">
-            <feFuncR type="gamma" exponent="0.55" />
-            <feFuncG type="gamma" exponent="0.55" />
-            <feFuncB type="gamma" exponent="0.55" />
-          </feComponentTransfer>
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="3" result="noise" />
-          <feColorMatrix in="noise" type="saturate" values="0" result="greyNoise" />
-          <feComposite in="grey" in2="greyNoise" operator="arithmetic" k1="0" k2="1.08" k3="0.28" k4="-0.17" />
-          <feComponentTransfer>
-            <feFuncR type="discrete" tableValues="0.059 0.188 0.545 0.608" />
-            <feFuncG type="discrete" tableValues="0.220 0.384 0.675 0.737" />
-            <feFuncB type="discrete" tableValues="0.059 0.188 0.059 0.059" />
-          </feComponentTransfer>
-        </filter>
-      </svg>
+    <div className="cartridge boot">
+      <a className="skip-link" href="#me">skip to content</a>
 
-      <a className="skip-link" href="#main">skip to content</a>
+      {/* These re-render the whole page mid-transition; as transitions React can spread that over frames. */}
+      <BootScreen
+        trackRef={trackRef}
+        playerRef={playerRef}
+        reducedMotion={reducedMotion}
+        onDock={value => startTransition(() => setDocked(value))}
+        onBoot={() => startTransition(() => setBooted(true))}
+      />
 
       <div className="mobile-bar">
         <button
@@ -268,11 +272,10 @@ export default function Cartridge() {
         </button>
       </div>
 
-      <Controls theme={theme} handheld={handheld} onTheme={toggleTheme} onHandheld={event => toggleHandheld(centre(event.currentTarget))} />
+      <Controls theme={theme} onTheme={toggleTheme} />
 
       <div className="shell">
         <aside id="sidebar" className="sidebar" data-open={drawer || undefined} inert={narrow && !drawer}>
-          <a className="mark" href="#me" onClick={() => setDrawer(false)} aria-label="Logan Zhao, back to top">lz</a>
           <nav className="nav" aria-label="Sections" style={{ '--active': sections.indexOf(active) }}>
             <ul>
               {sections.map(id => (
@@ -283,22 +286,19 @@ export default function Cartridge() {
             </ul>
             <span className="nav-cursor" aria-hidden="true"><PixelIcon name="cursor" size={2} /></span>
           </nav>
-          <LifePlayer palette={palette} />
-          <p className="sidebar-hint">
-            <kbd>⇧ shift + G</kbd>
-            <span>for handheld mode</span>
-          </p>
+          {!narrow && player}
         </aside>
         <button type="button" className="drawer-backdrop" data-open={drawer || undefined} tabIndex={-1} aria-hidden="true" onClick={() => setDrawer(false)} />
 
         <main id="main">
+          <div className="boot-track" ref={trackRef} aria-hidden="true" />
           <section id="me" className="hero" aria-labelledby="hero-name">
+            {narrow && player}
             <p className="eyebrow eyebrow-live">
               <span className="led" aria-hidden="true" />
               {profile.location.toLowerCase()} · <time>{time}</time>
             </p>
             <div id="hero-name"><NameCells /></div>
-            <p className="hero-hint" aria-hidden="true" />
             <p className="hero-role">
               studying{' '}
               <a className="marker marker-yellow marker-crest" href={profile.program} target="_blank" rel="noreferrer">
@@ -306,14 +306,13 @@ export default function Cartridge() {
                 Systems Design Engineering @UWaterloo
               </a>
             </p>
-            <p className="hero-tagline"><span className="caret" aria-hidden="true">&gt;</span> {profile.tagline.toLowerCase()}<span className="block-cursor" aria-hidden="true" /></p>
+            <HeroTerminal start={booted} />
 
             <div className="about">
-              <SectionHead index={1} label="me">
-                i build at the intersection of{' '}
-                <StepUnderline text="machine learning">machine learning</StepUnderline>,{' '}
-                <StepUnderline text="creative tools" delay={160}>creative tools</StepUnderline>, and{' '}
-                <StepUnderline text="interactive systems" delay={320}>interactive systems</StepUnderline>.
+              <SectionHead label="me">
+                i build whatever i find cool, rn it's{' '}
+                <StepUnderline text="machine learning">machine learning</StepUnderline> and{' '}
+                <StepUnderline text="systems" delay={160}>systems</StepUnderline>.
               </SectionHead>
               <ul className="bullets">
                 {bullets.map((bullet, index) => (
@@ -324,18 +323,18 @@ export default function Cartridge() {
           </section>
 
           <section id="experience" aria-labelledby="experience-title">
-            <SectionHead index={2} label="experience">
+            <SectionHead label="experience">
               <span id="experience-title">where I’ve been <StepUnderline text="shipping">shipping</StepUnderline> lately.</span>
             </SectionHead>
             <ul className="roles">
               {[shopify, ontario].map((role, index) => (
-                <Role key={role.company} role={role} open={openRole === index} onToggle={() => setOpenRole(value => (value === index ? -1 : index))} />
+                <Role key={role.company} role={role} open={openRoles.has(index)} onToggle={() => toggleRole(index)} />
               ))}
             </ul>
           </section>
 
           <section id="projects" aria-labelledby="projects-title">
-            <SectionHead index={3} label="projects">
+            <SectionHead label="projects">
               <span id="projects-title">a few things I’ve <StepUnderline text="built">built</StepUnderline>.</span>
             </SectionHead>
             <ul className="projects">
@@ -351,10 +350,10 @@ export default function Cartridge() {
                     <span className="project-row">
                       <span className="project-index">{String(index + 1).padStart(2, '0')}</span>
                       <StepUnderline text={project.title} trigger="hover"><span className="project-title">{project.title}</span></StepUnderline>
+                      <time className="project-date">{projectDate(project.date)}</time>
                       <PixelIcon name="arrow" size={1.5} className="project-arrow" />
                     </span>
                     <span className="project-detail">{project.detail}</span>
-                    <span className="chip">{project.stack.split(' / ').slice(0, 2).join(' · ').toLowerCase()}</span>
                   </button>
                 </li>
               ))}
@@ -362,23 +361,22 @@ export default function Cartridge() {
           </section>
 
           <section id="education" aria-labelledby="education-title">
-            <SectionHead index={4} label="education">
+            <SectionHead label="education">
               <span id="education-title">where I’m <StepUnderline text="learning">learning</StepUnderline>.</span>
             </SectionHead>
-            <a className="school" href={profile.program} target="_blank" rel="noreferrer" data-reveal>
+            <a className="school draws-underline" href={profile.program} target="_blank" rel="noreferrer" data-reveal>
               <img className="school-crest" src={education.logo} alt="University of Waterloo crest" width="56" height="66" />
               <span className="school-text">
-                <span className="school-name">{education.school}</span>
-                <span className="school-chips">
-                  {education.detail.replace(/\.$/, '').split(' · ').map(item => <span key={item} className="pixel-box">{item}</span>)}
+                <span className="school-name">
+                  <StepUnderline text={education.school} trigger="hover">{education.school}</StepUnderline>
                 </span>
+                <span className="school-detail">{education.detail.replace(/\.$/, '')}</span>
               </span>
-              <PixelIcon name="arrow" size={1.5} className="school-arrow" />
             </a>
           </section>
 
           <section id="contact" className="contact" aria-labelledby="contact-title">
-            <SectionHead index={5} label="contact">
+            <SectionHead label="contact">
               <span id="contact-title">say <StepUnderline text="hi">hi</StepUnderline>. the inbox is open.</span>
             </SectionHead>
             <ul className="contact-links">
@@ -392,24 +390,17 @@ export default function Cartridge() {
                 </li>
               ))}
             </ul>
-            <a className="orbit" href={profile.space} data-reveal>
-              <PixelIcon name="saturn" size={3} />
-              <span>
-                <span className="orbit-title">enter orbit</span>
-                <span className="orbit-detail">my journal, with a thought on every planet</span>
-              </span>
-              <PixelIcon name="arrow" size={2} className="orbit-arrow" />
-            </a>
+            <OrbitCard href={profile.space} />
           </section>
         </main>
       </div>
 
       <footer className="footer">
         <div className="footer-inner">
-          <Wordmark palette={palette} />
+          <Wordmark palette={theme} />
           <div className="footer-bar">
             <p><span className="copyright">©</span> 2026 logan zhao</p>
-            <p className="colophon">set in Geist &amp; Departure Mono · built with React + Vite · rule B3/S23</p>
+            <p className="colophon">set in Geist, Departure Mono &amp; Doto · built with React + Vite · rule B3/S23</p>
             <p><a href="#me">back to top ↑</a></p>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { damp, nextGeneration } from '../../life.js'
+import { damp, nextGeneration } from '../life.js'
 import { textCells } from './pixels.js'
 
 const TEXT = '@LOGANZHAO'

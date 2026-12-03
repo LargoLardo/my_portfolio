@@ -1,6 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Doto:ROND,wght@0..100,100..900&display=swap');
 
-/* Boot layers phosphor's intro over cartridge's page, so this file only adds to ../cartridge/styles.css. */
+/* The intro board and its phosphor look, layered over the page in base.css; this file only adds to it. */
 
 /* The life player's screen is the intro board's home, so it shares the board's phosphor look. */
 :root[data-theme] {

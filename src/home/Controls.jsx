@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { links, profile } from '../../content.js'
+import { links, profile } from '../content.js'
 import PixelIcon from './PixelIcon.jsx'
 import { leaveForSpace } from './leaveForSpace.js'
 

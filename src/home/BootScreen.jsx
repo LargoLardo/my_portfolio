@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { profile } from '../../content.js'
-import PixelIcon from '../cartridge/PixelIcon.jsx'
-import { randomCells, step } from '../phosphor/lifeRules.js'
+import { profile } from '../content.js'
+import PixelIcon from './PixelIcon.jsx'
+import { randomCells, step } from './lifeRules.js'
 import { SIZE } from './LifePlayer.jsx'
 
 const STEP_MS = 150

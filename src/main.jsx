@@ -1,27 +1,22 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import App from './App.jsx'
-import MinimalPortfolio from './MinimalPortfolio.jsx'
-import './styles.css'
 import { addVisitsConsole, recordVisit } from './visit.js'
 
 recordVisit()
 addVisitsConsole()
 
+const root = createRoot(document.getElementById('root'))
+const render = (module) => {
+  const Page = module.default
+  root.render(<StrictMode><Page /></StrictMode>)
+}
+
+// Each page loads only its own code, so the home page never downloads the journal's 3D scene.
 if (location.pathname === '/space') {
-  try {
-    localStorage.setItem('portfolio-space-visited', 'true')
-  } catch {
-    // The space page should still open when browser storage is unavailable.
-  }
+  import('./App.jsx').then(render)
 } else {
   const favicon = document.getElementById('site-favicon')
   favicon.href = '/life-favicon.png'
   favicon.type = 'image/png'
+  import('./home/index.jsx').then(render)
 }
-
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    {location.pathname === '/space' ? <App /> : <MinimalPortfolio />}
-  </StrictMode>,
-)
