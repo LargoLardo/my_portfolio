@@ -241,7 +241,7 @@ export default function Boot() {
     { tone: 'purple', body: <>built <Marker tone="purple" onClick={() => openProject('Advolve')}>Advolve</Marker> at hack the north 2026: ad creatives that evolve against predicted brain responses</> },
     { tone: 'blue', body: <>trained a <Marker tone="blue" onClick={() => openProject('Chess Engine')}>chess engine</Marker> to grandmaster level in a recurrent transformer experiment</> },
     { tone: 'yellow', body: <>taught a <Marker tone="yellow" onClick={() => openProject('Hold’em AI')}>poker AI</Marker> to beat heuristic agents by 10+ big blinds an hour</> },
-    { tone: 'green', body: <>built <Marker tone="green" href="https://github.com/LargoLardo/voxel_lab">MorphoVoxel</Marker>: neural cellular automata that grow 3D voxel trees from a single cell</> },
+    { tone: 'green', body: <>created <Marker tone="green" href="https://github.com/LargoLardo/voxel_lab">MorphoVoxel</Marker>: neural cellular automata that grow 3D voxel trees from a single cell</> },
     { tone: 'red', body: <>co-built <Marker tone="red" onClick={() => openProject('PerspecLive')}>PerspecLive</Marker>, turning screenplays into walkable 3D sets you film with your phone</> },
   ]
 
