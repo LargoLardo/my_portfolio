@@ -76,8 +76,9 @@ export const experience = [
     title: 'Software Engineer',
     date: 'September 2026 — December 2026',
     detail: [
-      'Built Ruby on Rails and SQL tools for merchant verification, data repair, and onboarding safeguards.',
-      'Created PayPal remediation workflows on Shopify’s Payments and Onboarding team.',
+      'Shipped the SafetyKit product review pipeline by building the continuous monitoring system, Kafka consumer, and submission/result jobs, screening and flagging 61,000+ products across 190+ shops, each above 5k GMV.',
+      'Built the shadow-read migration of 210M+ legal entities off a bug-prone sync service by replacing per-caller wiring with one shared hook, validation jobs, fail-closed routing and a per-entity rollback task.',
+      'Developed Ruby on Rails and SQL solutions for the merchant verification platform, building automated data-repair tools, safeguards, and PayPal remediation workflows, unblocking 1,400+ stalled merchant onboardings.',
     ],
     logo: '/shopify-cropped.png',
     company: 'Shopify',
