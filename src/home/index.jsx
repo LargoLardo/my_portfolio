@@ -131,7 +131,7 @@ export default function Boot() {
   const [narrow, setNarrow] = useState(() => matchMedia(NARROW).matches)
   const [drawer, setDrawer] = useState(false)
   // Each role opens and closes on its own, so several can be open at once.
-  const [openRoles, setOpenRoles] = useState(() => new Set([0]))
+  const [openRoles, setOpenRoles] = useState(() => new Set())
   const toggleRole = (index) => setOpenRoles((value) => {
     const next = new Set(value)
     if (!next.delete(index)) next.add(index)
