@@ -4,6 +4,8 @@
 import { KEY_STORE } from './visit.js'
 
 const DAY = 86_400_000
+// Views from one network this close together are one occasion: a session, or a few reloads.
+const OCCASION_GAP = 30 * 60_000
 
 const HELP = `visit log commands
 await visits('key')     load the log with your key (remembered in this browser afterwards)
@@ -14,6 +16,7 @@ visits.since('7d')      views in the past 7 days, or since a date like '2026-11-
 visits.find('text')     views with any field containing the text
 visits.places()         views by location
 visits.sources()        views by ?via= tag and referring site
+visits.networks()       networks (IP addresses) that came back on separate occasions, 30+ min apart
 visits.json()           the raw records as plaintext JSON
 visits.records          the records as an array, e.g. visits.records.filter(v => v.country === 'CA')
 visits.download()       save the log as a .json file
@@ -75,12 +78,22 @@ const site = visit => {
   }
 }
 const source = visit => (visit.via ? `via ${visit.via}` : site(visit) ? `from ${site(visit)}` : 'direct')
+// An IPv4 address is its own network. Phones and many home routers rotate the second half of an
+// IPv6 address, often daily, so there the network is the first half, the /64.
+const network = (ip) => {
+  if (!ip?.includes(':')) return ip ?? null
+  const [head, tail] = ip.toLowerCase().split('::')
+  const left = head ? head.split(':') : []
+  const right = tail ? tail.split(':') : []
+  const groups = tail === undefined ? left : [...left, ...Array(8 - left.length - right.length).fill('0'), ...right]
+  return `${groups.slice(0, 4).map(group => group.replace(/^0+(?=.)/, '')).join(':')}::/64`
+}
 
 const table = list => {
   if (!list.length) return console.log('No matching views.')
   console.table(Object.fromEntries([...list].reverse().map(visit => [
     visit.id.slice(0, 8),
-    { time: when(visit), place: place(visit), page: visit.path, device: device(visit), source: source(visit) },
+    { time: when(visit), ip: visit.ip ?? '', place: place(visit), page: visit.path, device: device(visit), source: source(visit) },
   ])))
 }
 
@@ -123,6 +136,27 @@ const commands = {
   },
   places() {
     tallyTable(tally(records, place))
+  },
+  networks() {
+    const seen = new Map()
+    for (const visit of records) {
+      const key = network(visit.ip)
+      if (!key) continue
+      const entry = seen.get(key) ?? { occasions: 0, views: 0, ips: new Set(), last: null }
+      if (!entry.last || Date.parse(visit.time) - Date.parse(entry.last.time) > OCCASION_GAP) entry.occasions += 1
+      entry.views += 1
+      entry.ips.add(visit.ip)
+      entry.first ??= visit
+      entry.last = visit
+      seen.set(key, entry)
+    }
+    const back = [...seen].filter(([, entry]) => entry.occasions > 1).sort((a, b) => b[1].occasions - a[1].occasions)
+    if (!back.length) return console.log('No network has come back on a separate occasion yet.')
+    console.table(Object.fromEntries(back.map(([key, entry]) => [key, {
+      occasions: entry.occasions, views: entry.views, first: when(entry.first), last: when(entry.last), place: place(entry.last),
+      ...(entry.ips.size > 1 && { addresses: entry.ips.size }),
+    }])))
+    console.log("visits.find('address') lists every view from one of them.")
   },
   sources() {
     tallyTable(tally(records, source))

@@ -8,7 +8,10 @@ const BOT = /bot|crawl|spider|slurp|headless|lighthouse|facebookexternalhit/i
 
 const clip = (value, length) => (typeof value === 'string' && value ? value.slice(0, length) : null)
 
-// Vercel adds approximate location headers from the visitor's IP; the IP itself is not stored.
+// Vercel overwrites these with the visitor's real address, so a client can't spoof them.
+const address = request => clip(request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0].trim(), 45)
+
+// Vercel adds approximate location headers from the visitor's IP.
 const geo = (request, name) => {
   const value = request.headers.get(`x-vercel-ip-${name}`)
   if (!value) return null
@@ -37,6 +40,7 @@ export async function POST(request) {
     visitor: clip(body.visitor, 40),
     path: clip(body.path, 200) ?? '/',
     via: clip(body.via, 80),
+    ip: address(request),
     referrer: clip(body.referrer, 300),
     city: geo(request, 'city'),
     region: geo(request, 'country-region'),

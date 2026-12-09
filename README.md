@@ -5,7 +5,7 @@ go http://localhost:5173/
 ## Visit log
 
 Each page view on the live site is appended to a Redis list (Upstash, connected in Vercel → Storage).
-It records the time, approximate city/region/country, path, referring site, `?via=` tag and a random
+It records the time, IP address, approximate city/region/country, path, referring site, `?via=` tag and a random
 per-browser id. Records stay until you delete them.
 
 Setup, once: in Vercel → Storage, create an Upstash Redis database, connect it to this project, and
