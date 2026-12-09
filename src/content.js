@@ -89,9 +89,9 @@ export const experience = [
     title: 'Application Programmer',
     date: 'January 2026 — May 2026',
     detail: [
-      'Co-developed a QA app with a team of 4 using the IBM Cognos API and Playwright; it validates 3,000+ reports/hour and protects database integrity.',
-      'Built a Redshift star schema with SQL in DBeaver, helping organize 50,000+ reports.',
-      'Supported AWS Lambda ETL of Cognos audit logs into Redshift for BI monitoring.',
+      'Built a QA app with three teammates on the IBM Cognos API and Playwright. It checks 3,000+ reports an hour and keeps bad data out of the database.',
+      'Wrote a Redshift star schema in SQL with DBeaver, which helped organize 50,000+ reports.',
+      'Helped move Cognos audit logs into Redshift with an AWS Lambda ETL, so BI could monitor them.',
     ],
     logo: '/govicon-cropped.png',
     company: 'Ontario Government',
