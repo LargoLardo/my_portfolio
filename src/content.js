@@ -24,7 +24,7 @@ export const projects = [
     detail: 'Rehearse a film before shooting it: a screenplay becomes walkable 3D sets.',
     stack: 'TYPESCRIPT / THREE.JS / SWIFT / MODAL',
     date: 'October 2026',
-    href: 'https://github.com/evanzyang91/PerspecLive',
+    href: 'https://github.com/LargoLardo/perspeclive',
     image: '/perspeclive.jpg',
     highlights: [
       'Co-built a previz tool that turns a short-film screenplay into one walkable 3D set per scene: Claude breaks down the script, World Labs’ Marble generates each location as a gaussian splat, and every line is voiced with text-to-speech.',
@@ -38,6 +38,7 @@ export const projects = [
     stack: 'C++ / PYTHON / POKERKIT / VERCEL',
     date: 'March 2026 — December 2026',
     href: 'https://github.com/LargoLardo/lard_plays_poker',
+    site: 'https://lard-plays-poker.vercel.app',
     image: '/poker.jpg',
     highlights: [
       'Trained heads-up no-limit Texas Hold’em bots with external-sampling MCCFR, learning a policy that wins more than 10 big blinds per hour against basic heuristic agents.',
@@ -51,6 +52,7 @@ export const projects = [
     stack: 'PYTORCH / MCTS / ONNX / WEBGPU',
     date: 'December 2026',
     href: 'https://github.com/LargoLardo/lard_plays_chess',
+    site: 'https://lardplayschess.vercel.app',
     image: '/chess.jpg',
     highlights: [
       'Extended neurochess, a transformer chess engine, to test whether a network that loops 2 blocks 4 times can match one with 8 separate blocks, training each on 63M positions from the Lichess evaluation database.',

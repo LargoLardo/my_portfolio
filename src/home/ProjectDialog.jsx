@@ -57,11 +57,20 @@ export default function ProjectDialog({ index, open, onClose, onStep }) {
         <ul className="pd-stack" aria-label="Stack">
           {project.stack.split(' / ').map(item => <li key={item} className="chip">{item.toLowerCase()}</li>)}
         </ul>
-        <a className="pd-link" href={project.href} target="_blank" rel="noreferrer">
-          <PixelIcon name="github" size={1.25} />
-          <span>view source on github</span>
-          <PixelIcon name="arrow" size={1.5} />
-        </a>
+        <div className="pd-links">
+          {project.site && (
+            <a className="pd-link" href={project.site} target="_blank" rel="noreferrer">
+              <PixelIcon name="play" size={1.25} />
+              <span>try it live</span>
+              <PixelIcon name="arrow" size={1.5} />
+            </a>
+          )}
+          <a className={`pd-link${project.site ? ' pd-link-quiet' : ''}`} href={project.href} target="_blank" rel="noreferrer">
+            <PixelIcon name="github" size={1.25} />
+            <span>view source on github</span>
+            <PixelIcon name="arrow" size={1.5} />
+          </a>
+        </div>
       </article>
       <p className="pd-hint" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd> browse · <kbd>esc</kbd> close</p>
     </dialog>
