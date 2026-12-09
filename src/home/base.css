@@ -1213,18 +1213,23 @@ main > section + section {
   padding-left: 60px;
 }
 
-.role-dates {
-  margin-bottom: 10px;
-  color: var(--muted);
-  font: 11.5px var(--font-pixel);
-}
-
+/* Each point is a short title the eye can skim, with the detail under it in a quieter colour. */
 .role-body ul {
   display: grid;
-  gap: 8px;
-  padding-bottom: 22px;
+  gap: 18px;
+  max-width: 62ch;
+  padding: 4px 0 28px;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.role-lead {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--ink);
   font-size: 15px;
-  line-height: 1.55;
+  font-weight: 500;
 }
 
 /* ---------- projects ---------- */

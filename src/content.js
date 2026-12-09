@@ -80,9 +80,18 @@ export const experience = [
     title: 'Software Engineer',
     date: 'September 2026 — December 2026',
     detail: [
-      'Shipped SafetyKit product reviews end to end: a Kafka consumer, continuous monitoring, and the jobs that submit products and collect results. It’s screened 61,000+ products across 190+ shops.',
-      'Moved 210M+ legal entities off a bug-prone sync service with shadow reads, replacing per-caller wiring with one shared hook, backed by validation jobs and per-entity rollback.',
-      'Built Rails and SQL tools for merchant verification, from data repair to PayPal remediation, that got 1,400+ stuck merchant onboardings moving again.',
+      {
+        lead: 'SafetyKit product reviews',
+        text: 'Shipped the pipeline end to end: a Kafka consumer, continuous monitoring, and the jobs that submit products and collect results. It’s screened 61,000+ products across 190+ shops.',
+      },
+      {
+        lead: 'Legal entity migration',
+        text: 'Moved 210M+ legal entities off a bug-prone sync service with shadow reads, swapping per-caller wiring for one shared hook, with validation jobs and per-entity rollback as a safety net.',
+      },
+      {
+        lead: 'Merchant onboarding',
+        text: 'Built Rails and SQL tools for verification, data repair and PayPal remediation that got 1,400+ stuck onboardings moving again.',
+      },
     ],
     logo: '/shopify-cropped.png',
     company: 'Shopify',
@@ -91,9 +100,18 @@ export const experience = [
     title: 'Application Programmer',
     date: 'January 2026 — May 2026',
     detail: [
-      'Built a QA app with three teammates on the IBM Cognos API and Playwright. It checks 3,000+ reports an hour and keeps bad data out of the database.',
-      'Wrote a Redshift star schema in SQL with DBeaver, which helped organize 50,000+ reports.',
-      'Helped move Cognos audit logs into Redshift with an AWS Lambda ETL, so BI could monitor them.',
+      {
+        lead: 'Report QA app',
+        text: 'Built with three teammates on the IBM Cognos API and Playwright, it checks 3,000+ reports an hour and keeps bad data out of the database.',
+      },
+      {
+        lead: 'Reporting schema',
+        text: 'Wrote a Redshift star schema in SQL with DBeaver, which helped organize 50,000+ reports.',
+      },
+      {
+        lead: 'Audit log pipeline',
+        text: 'Helped move Cognos audit logs into Redshift with an AWS Lambda ETL, so BI could monitor them.',
+      },
     ],
     logo: '/govicon-cropped.png',
     company: 'Ontario Government',

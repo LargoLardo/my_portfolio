@@ -104,9 +104,13 @@ function Role({ role, open, onToggle }) {
       </button>
       <div className="role-body" id={id} inert={!open}>
         <div>
-          <p className="role-dates">{role.date.toLowerCase()}</p>
           <ul className="carets">
-            {role.detail.map(line => <li key={line}>{line}</li>)}
+            {role.detail.map(({ lead, text }) => (
+              <li key={lead}>
+                <span className="role-lead">{lead}</span>
+                {text}
+              </li>
+            ))}
           </ul>
         </div>
       </div>
