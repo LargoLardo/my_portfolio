@@ -239,10 +239,10 @@ export default function Boot() {
     { tone: 'green', body: <>now a software engineer at <Marker tone="green" href="https://www.shopify.com">Shopify</Marker>, building rails + sql tools for merchant verification and onboarding safeguards</> },
     { tone: 'red', body: <>previously an application programmer at the <Marker tone="red" href="https://www.ontario.ca">Ontario Government</Marker>, where I co-built a QA app that validates 3,000+ reports an hour</> },
     { tone: 'purple', body: <>built <Marker tone="purple" onClick={() => openProject('Advolve')}>Advolve</Marker> at hack the north 2026: ad creatives that evolve against predicted brain responses</> },
-    { tone: 'blue', body: <>trained a <Marker tone="blue" onClick={() => openProject('Chess Engine')}>chess engine</Marker> to 2000 elo through self-play</> },
-    { tone: 'yellow', body: <>turned iPhone video into VR-ready gaussian splats in under two minutes with <Marker tone="yellow" onClick={() => openProject('Reminiscence')}>Reminiscence</Marker></> },
-    { tone: 'green', body: <>taught a <Marker tone="green" onClick={() => openProject('Hold’em AI')}>poker solver</Marker> to beat heuristic agents by 10+ big blinds an hour</> },
-    { tone: 'red', body: <>3.9 GPA and the President’s Scholarship of Distinction at <Marker tone="red" href={profile.program}>UWaterloo</Marker></> },
+    { tone: 'blue', body: <>trained a <Marker tone="blue" onClick={() => openProject('Chess Engine')}>chess engine</Marker> to grandmaster level in a recurrent transformer experiment</> },
+    { tone: 'yellow', body: <>taught a <Marker tone="yellow" onClick={() => openProject('Hold’em AI')}>poker AI</Marker> to beat heuristic agents by 10+ big blinds an hour</> },
+    { tone: 'green', body: <>built <Marker tone="green" href="https://github.com/LargoLardo/voxel_lab">MorphoVoxel</Marker>: neural cellular automata that grow 3D voxel trees from a single cell</> },
+    { tone: 'red', body: <>co-built <Marker tone="red" onClick={() => openProject('PerspecLive')}>PerspecLive</Marker>, turning screenplays into walkable 3D sets you film with your phone</> },
   ]
 
   return (
