@@ -38,7 +38,7 @@ export const projects = [
     stack: 'C++ / PYTHON / POKERKIT / VERCEL',
     date: 'March 2026 — December 2026',
     href: 'https://github.com/LargoLardo/lard_plays_poker',
-    image: '/poker.png',
+    image: '/poker.jpg',
     highlights: [
       'Trained heads-up no-limit Texas Hold’em bots with external-sampling MCCFR, learning a policy that wins more than 10 big blinds per hour against basic heuristic agents.',
       'Rewrote training in C++ with Linear MCCFR, learned card clusters, full betting histories, and several raise sizes, running on every CPU core over one shared table.',
@@ -51,7 +51,7 @@ export const projects = [
     stack: 'PYTORCH / MCTS / ONNX / WEBGPU',
     date: 'December 2026',
     href: 'https://github.com/LargoLardo/lard_plays_chess',
-    image: '/chess.png',
+    image: '/chess.jpg',
     highlights: [
       'Extended neurochess, a transformer chess engine, to test whether a network that loops 2 blocks 4 times can match one with 8 separate blocks, training each on 63M positions from the Lichess evaluation database.',
       'Searching 400 positions per move, the looped network came within 31 Elo of the 8-block one with a third of the weights, and beat the same 2 blocks run once by 154 Elo.',
